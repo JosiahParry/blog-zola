@@ -7,19 +7,29 @@
 {% set posts_section = get_section(path="posts/_index.md") %}
 
 <div class="flex min-h-screen flex-col sm:ml-64">
-    <div class="px-6 py-12 md:px-12 lg:px-20">
-        <div class="max-w-3xl xl:max-w-2xl">
-            <h1 class="mb-6 text-3xl font-semibold tracking-tight">
-                {{ section.title | default(value="Welcome") }}
-            </h1>
-
-            {% if section.content %}
-            <div class="josi-prose">{{ section.content | safe }}</div>
-            {% endif %}
+    <section class="relative overflow-hidden bg-muted bg-[linear-gradient(to_left,var(--color-border)_1px,transparent_1px),linear-gradient(to_top,var(--color-border)_1px,transparent_1px)] bg-[size:80px_80px] px-6 py-16 text-foreground md:px-12 xl:h-[480px] xl:p-0 dark:bg-[#D7C6F6] dark:bg-[linear-gradient(to_left,#C3B0E6_1px,transparent_1px),linear-gradient(to_top,#C3B0E6_1px,transparent_1px)] dark:text-[#100C10]">
+        <div aria-hidden="true" class="hidden xl:block">
+            <div class="absolute top-[240px] left-[720px] h-20 w-40 bg-[repeating-linear-gradient(135deg,var(--color-muted-foreground)_0_1px,transparent_1px_10px)] opacity-40 dark:opacity-100 dark:bg-[repeating-linear-gradient(135deg,#8F7BB3_0_1px,transparent_1px_10px)]"></div>
+            <div class="absolute top-20 left-[880px] flex size-40 items-center justify-center bg-[#D7C6F6] dark:bg-[#100C10]">
+                <span class="size-20 bg-[#100C10] [mask:url('/ricochet-logo.svg')_center/contain_no-repeat] dark:bg-[#D7C6F6]"></span>
+            </div>
+            <div class="absolute top-60 left-[1040px] size-5 bg-[#D7C6F6] dark:bg-[#100C10]"></div>
         </div>
-    </div>
 
-    <section class="border-t border-border">
+        <div class="relative xl:absolute xl:top-[104px] xl:left-40">
+            <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Hi, I'm Josiah.</h1>
+            <p class="mt-4 max-w-[540px] text-lg leading-7 text-muted-foreground dark:text-[#3A2F45]">
+                I'm building <a href="https://ricochet.rs" target="_blank" rel="noopener noreferrer" class="font-mono font-bold text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground dark:text-[#100C10] dark:decoration-[#100C10]/40 dark:hover:decoration-[#100C10]">ricochet</a>, the data science deployment platform, and writing about R, Rust, and spatial data along the way.
+            </p>
+        </div>
+
+        <div class="relative mt-10 xl:absolute xl:top-[340px] xl:left-40 xl:mt-0">
+            <p class="font-semibold">Need help deploying?</p>
+            <a href="mailto:josiah@ricochet.rs" class="mt-1 inline-block font-mono text-[15px] font-medium text-foreground underline underline-offset-4 transition-opacity hover:opacity-70 dark:text-[#100C10]">Email me →</a>
+        </div>
+    </section>
+
+    <section>
         <div class="flex flex-col border-b border-border md:h-16 md:flex-row">
             <div class="flex items-center px-6 py-4 md:px-12 md:py-0 lg:px-20">
                 <h2 class="text-base font-semibold tracking-tight">Recent posts</h2>
