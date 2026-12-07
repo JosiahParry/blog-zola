@@ -8,5 +8,8 @@
     "css:build": "npx @tailwindcss/cli -i css/input.css -o static/css/style.css",
     "css:watch": "npx @tailwindcss/cli -i css/input.css -o static/css/style.css --watch",
     "dev": "npm run css:watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5"
   }
 }
