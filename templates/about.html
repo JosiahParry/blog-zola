@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} | {{ config.title | default(value="Blog") }}{% endblock %}
+
+{% block content %}
+{% include "sidebar.html" %}
+
+<div class="sm:ml-64">
+    <div class="relative mx-auto max-w-3xl px-6 py-12 xl:max-w-[63rem] xl:pr-56">
+        <article>
+            <div class="mb-10 border-b border-border pb-4">
+                <h1 class="mt-4 text-3xl font-semibold tracking-tight">{{ page.title }}</h1>
+            </div>
+
+            <div class="mb-10 border-t border-border">
+                {% for key in ["employment", "education"] %}
+                {% if key == "employment" %}{% set label = "Now" %}{% else %}{% set label = "Education" %}{% endif %}
+                {% for item in page.extra[key] | default(value=[]) %}
+                <div class="grid gap-1 border-b border-border py-[18px] sm:grid-cols-[10rem_1fr_auto] sm:gap-0">
+                    <span class="text-[15px] text-muted-foreground {% if not loop.first %}hidden sm:block{% endif %}">{% if loop.first %}{{ label }}{% endif %}</span>
+                    <div>
+                        <p class="font-semibold">{{ item.title }}</p>
+                        <p class="text-[15px] text-muted-foreground">
+                            {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" class="font-mono font-bold text-foreground underline underline-offset-4 transition-opacity hover:opacity-70">{{ item.place }}</a>{% else %}{{ item.place }}{% endif %}
+                        </p>
+                    </div>
+                    <span class="font-mono text-[13px] text-muted-foreground sm:pl-6 sm:text-right">{{ item.when }}</span>
+                </div>
+                {% endfor %}
+                {% endfor %}
+            </div>
+
+            <div class="josi-prose">{{ page.content | safe }}</div>
+        </article>
+    </div>
+</div>
+{% endblock %}

@@ -687,6 +687,9 @@
   .py-16 {
     padding-block: calc(var(--spacing) * 16);
   }
+  .py-\[18px\] {
+    padding-block: 18px;
+  }
   .pt-1 {
     padding-top: var(--spacing);
   }
@@ -734,6 +737,9 @@
   }
   .text-\[10px\] {
     font-size: 10px;
+  }
+  .text-\[13px\] {
+    font-size: 13px;
   }
   .text-\[15px\] {
     font-size: 15px;
@@ -875,12 +881,27 @@
     .sm\:ml-64 {
       margin-left: calc(var(--spacing) * 64);
     }
+    .sm\:block {
+      display: block;
+    }
     .sm\:hidden {
       display: none;
     }
     .sm\:translate-x-0 {
       --tw-translate-x: 0px;
       translate: var(--tw-translate-x) var(--tw-translate-y);
+    }
+    .sm\:grid-cols-\[10rem_1fr_auto\] {
+      grid-template-columns: 10rem 1fr auto;
+    }
+    .sm\:gap-0 {
+      gap: 0px;
+    }
+    .sm\:pl-6 {
+      padding-left: calc(var(--spacing) * 6);
+    }
+    .sm\:text-right {
+      text-align: right;
     }
   }
   @media (width >= 48rem) {

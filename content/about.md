@@ -1,15 +1,25 @@
 ---
-title: "about"
+title: "About"
+template: "about.html"
+extra:
+  employment:
+    - when: "2024 – now"
+      title: Founder
+      place: ricochet
+      url: https://ricochet.rs
+    - when: "2022 – now"
+      title: Senior Product Engineer
+      place: Esri, Spatial Statistics team
+  education:
+    - when: "2020"
+      title: MS Urban Informatics
+      place: Northeastern University
+    - when: "2018"
+      title: BA Sociology
+      place: Plymouth State University, with a minor in general mathematics and a professional certificate in GIS
 ---
 
-- __employment__: Senior Product Engineer @ Esri
-- **education**:
-  - MS Urban Informatic, Northeastern University (2020)
-  - BA Sociology, Plymouth State University
-     - Minor, General Mathematics
-     - Professional Certificate GIS
-
-I am a Senior Product Engineer on the Spatial Analysis team at Esri. Previously, I was at The NPD Group as a Research Analyst where I worked to modernize our data science infrastructure to use Databricks, Docker, and Spark. Before that, I was at RStudio, PBC on the customer success team enabling public sector adoption of data science tools. In 2020 I received my master’s degree in Urban Informatics from Northeastern University following my bachelor’s degree in sociology with focuses in geographic information systems and general mathematics from Plymouth State University in 2018.
+I am a Senior Product Engineer on the Spatial Statistics team at Esri. Previously, I was at The NPD Group as a Research Analyst where I worked to modernize our data science infrastructure to use Databricks, Docker, and Spark. Before that, I was at RStudio, PBC on the customer success team enabling public sector adoption of data science tools. In 2020 I received my master’s degree in Urban Informatics from Northeastern University following my bachelor’s degree in sociology with focuses in geographic information systems and general mathematics from Plymouth State University in 2018.
 
 
 ## Contact me
