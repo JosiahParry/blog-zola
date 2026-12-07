@@ -1,0 +1,63 @@
+{% set categories = get_taxonomy(kind="categories") %}
+<div class="sm:ml-64">
+    <div class="mx-auto max-w-4xl px-6 py-12">
+        <div class="flex flex-col-reverse gap-10 lg:flex-row">
+            <div class="min-w-0 flex-1">
+                <div class="mb-10">
+                    <h1 class="text-3xl font-semibold tracking-tight">{{ list_title }}</h1>
+                    {% if list_description %}
+                    <p class="mt-1 text-sm text-muted-foreground">{{ list_description }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="space-y-8">
+                    {% for page in list_pages %}
+                    <article class="border-b border-border pb-8 last:border-b-0">
+                        <a href="{{ page.permalink }}" class="group block">
+                            <time datetime="{{ page.date }}" class="font-mono text-xs text-muted-foreground">
+                                {{ page.date | date(format="%B %-d, %Y") }}
+                            </time>
+                            <h2 class="mt-1 text-lg font-medium tracking-tight transition-colors group-hover:text-muted-foreground">
+                                {{ page.title }}
+                            </h2>
+                            {% if page.extra.subtitle %}
+                            <p class="mt-1 text-sm text-muted-foreground">{{ page.extra.subtitle }}</p>
+                            {% endif %}
+                            {% if page.taxonomies.categories %}
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                {% for category in page.taxonomies.categories %}
+                                <span class="badge-outline">{{ category }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </a>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <aside class="shrink-0 lg:w-36">
+                <ul class="flex flex-row flex-wrap gap-2 lg:flex-col lg:gap-1 lg:text-right">
+                    <li>
+                        <a
+                            href="{{ get_url(path='@/posts/_index.md') }}"
+                            class="block py-1 text-sm transition-colors {% if active_category %}text-muted-foreground hover:text-foreground{% else %}font-medium text-foreground{% endif %}"
+                        >
+                            All posts
+                        </a>
+                    </li>
+                    {% for term in categories.items %}
+                    <li>
+                        <a
+                            href="{{ term.permalink }}"
+                            class="block py-1 text-sm transition-colors {% if term.name == active_category %}font-medium text-foreground{% else %}text-muted-foreground hover:text-foreground{% endif %}"
+                        >
+                            {{ term.name }} ({{ term.pages | length }})
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </aside>
+        </div>
+    </div>
+</div>

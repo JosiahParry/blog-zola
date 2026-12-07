@@ -1,60 +1,12 @@
-{% extends "base.html" %} {% block title %}{{ section.title }} | {{ config.title
-| default(value="Blog") }}{% endblock %} {% block content %} {% include
-"sidebar.html" %}
+{% extends "base.html" %}
 
-<div class="p-8 sm:ml-64 relative">
-    <!-- Categories sidebar (absolute right) -->
-    <aside class="hidden xl:block absolute right-8 top-8">
-        <h2 class="text-sm font-medium tracking-tight mb-3 text-muted-foreground">Categories</h2>
-        <ul class="space-y-1.5">
-            {% set categories = get_taxonomy(kind="categories") %} {% for
-            term in categories.items %}
-            <li>
-                <a
-                    href="{{ term.permalink }}"
-                    class="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                    {{ term.name }} <span class="text-xs">({{ term.pages | length }})</span>
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-    </aside>
+{% block title %}{{ section.title }} | {{ config.title | default(value="Blog") }}{% endblock %}
 
-    <!-- Posts list (centered) -->
-    <div class="max-w-3xl mx-auto">
-        <h1 class="text-2xl font-medium tracking-tight mb-8">{{ section.title }}</h1>
-
-        <div class="space-y-6">
-            {% for page in section.pages %}
-            <article class="border-b border-border/50 pb-6 last:border-b-0">
-                <a href="{{ page.permalink }}" class="block group">
-                    <time
-                        datetime="{{ page.date }}"
-                        class="text-xs text-muted-foreground font-mono"
-                    >
-                        {{ page.date | date(format="%B %d, %Y") }}
-                    </time>
-                    <h2
-                        class="text-lg font-medium tracking-tight mt-1 group-hover:text-muted-foreground transition-colors"
-                    >
-                        {{ page.title }}
-                    </h2>
-                    {% if page.extra.subtitle %}
-                    <p class="text-sm text-muted-foreground mt-1">
-                        {{ page.extra.subtitle }}
-                    </p>
-                    {% endif %} {% if page.taxonomies.categories %}
-                    <div class="flex flex-wrap gap-2 mt-2">
-                        {% for category in page.taxonomies.categories %}
-                        <span class="badge">{{ category }}</span>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </a>
-            </article>
-            {% endfor %}
-        </div>
-    </div>
-</div>
+{% block content %}
+{% include "sidebar.html" %}
+{% set list_title = section.title %}
+{% set list_description = section.description %}
+{% set list_pages = section.pages %}
+{% set active_category = "" %}
+{% include "post_list.html" %}
 {% endblock %}

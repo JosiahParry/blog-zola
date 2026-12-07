@@ -1,6 +1,7 @@
 ---
 title: Type safe(r) R code
-subtitle: Robust type checking with r-lib
+extra:
+  subtitle: Robust type checking with r-lib
 date: '2024-07-01'
 taxonomies:
   categories:

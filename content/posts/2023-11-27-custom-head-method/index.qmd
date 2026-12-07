@@ -1,6 +1,7 @@
 ---
 title: "Writing S3 `head()` methods"
-subtitle: "a note to self for later"
+extra:
+  subtitle: "a note to self for later"
 date: 2023-11-27
 taxonomies:
   categories: ["pkg-dev"]

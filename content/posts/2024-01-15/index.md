@@ -1,6 +1,7 @@
 ---
 title: Leptos & wasm-bindgen
-subtitle: 'note to self: its tricksy'
+extra:
+  subtitle: 'note to self: its tricksy'
 date: '2024-01-15'
 taxonomies:
   categories:

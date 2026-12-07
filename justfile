@@ -2,7 +2,11 @@
 default:
     @just --list
 
-serve:
+# Build the Tailwind CSS
+css:
+    npx @tailwindcss/cli -i css/input.css -o static/css/style.css
+
+serve: css
     zola serve --open
 
 # Render a single post using quarto

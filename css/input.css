@@ -1,13 +1,32 @@
 @import "tailwindcss";
 @import "basecoat-css";
 
-/* Your custom styles can go here */
 @import "./theme.css";
 @import "./custom.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
     --radius-sm: 0rem;
     --radius-md: 0rem;
     --radius-lg: 0rem;
     --radius-xl: 0rem;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    html {
+        @apply scroll-smooth;
+    }
+
+    body {
+        @apply overflow-x-hidden bg-background font-sans tracking-tight text-foreground;
+    }
+
+    ::selection {
+        @apply bg-foreground text-background;
+    }
 }

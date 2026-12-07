@@ -5,6 +5,15 @@
 
   if (!searchInput || !resultsContainer) return;
 
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      document.getElementById('default-sidebar')?.classList.remove('-translate-x-full');
+      searchInput.focus();
+      searchInput.select();
+    }
+  });
+
   // Load Fuse.js from CDN
   const script = document.createElement('script');
   script.src = 'https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js';

@@ -1,6 +1,7 @@
 ---
 title: Encoding spatial patterns as variables
-subtitle: Principal Coordinate Analysis & Moran Eigenvectors
+extra:
+  subtitle: Principal Coordinate Analysis & Moran Eigenvectors
 date: '2024-05-17'
 taxonomies:
   categories:

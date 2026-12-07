@@ -1,6 +1,7 @@
 ---
 title: Making a Ridiculously Fast™ API Client
-subtitle: Design choices for a highly performant R package
+extra:
+  subtitle: Design choices for a highly performant R package
 date: '2024-06-06'
 taxonomies:
   categories:

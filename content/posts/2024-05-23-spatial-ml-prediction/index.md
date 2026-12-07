@@ -1,6 +1,7 @@
 ---
 title: 'Spatial ML: Predicting on out-of-sample data'
-subtitle: 3 approaches to using spatially derived features
+extra:
+  subtitle: 3 approaches to using spatially derived features
 date: '2024-05-23'
 code-fold: true
 taxonomies:

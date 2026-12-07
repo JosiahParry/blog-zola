@@ -1,6 +1,7 @@
 ---
 title: Writing S3 `head()` methods
-subtitle: a note to self for later
+extra:
+  subtitle: a note to self for later
 date: 2023-11-27T00:00:00.000Z
 taxonomies:
   categories:

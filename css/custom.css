@@ -1,145 +1,183 @@
-/* Custom prose styles using Tailwind classes */
-.josi-prose a {
-    @apply hover:text-accent-foreground transition-colors underline decoration-dotted hover:decoration-solid hover:bg-accent;
-}
-
-.josi-prose {
-    @apply space-y-4 relative leading-relaxed;
-}
-.josi-prose ul {
-    @apply list-disc pl-6 space-y-1;
-}
-
-.josi-prose code:not(pre code) {
-    @apply text-sm bg-muted text-foreground border p-0.5;
-}
-
-.josi-prose blockquote {
-    @apply border-l-2 border-border pl-4 text-muted-foreground italic;
-}
-
-.josi-prose h1,
-.josi-prose h2,
-.josi-prose h3 {
-    @apply font-semibold border-b tracking-tight mt-10 mb-6;
-}
-
-.josi-prose h1 {
-    @apply text-xl sm:text-2xl;
-}
-
-.josi-prose h2 {
-    @apply text-lg sm:text-xl;
-}
-
-.josi-prose h3 {
-    @apply text-base sm:text-lg;
-}
-
-.badge,
-.badge-outline,
-.badge-secondary {
-    @apply rounded-none;
-}
-
-.josi-prose .aside {
-    @apply text-xs text-muted-foreground p-3 bg-muted/30;
-}
-
-@media (min-width: 1024px) {
-    .josi-prose .aside {
-        @apply absolute right-0 translate-x-full w-52 pl-6 p-0 bg-transparent;
+/* Prose, following the prose styles of the ricochet website. */
+@layer components {
+    .badge,
+    .badge-primary,
+    .badge-secondary,
+    .badge-outline,
+    .badge-destructive {
+        @apply rounded-none;
     }
-}
 
-.josi-prose .alert-note {
-    @apply p-3 border-l-2 border-blue-500/50 bg-muted/30 text-sm;
-}
+    .josi-prose {
+        @apply relative space-y-5 leading-relaxed text-foreground;
 
-.josi-prose .alert-tip {
-    @apply p-3 border-l-2 border-green-500/50 bg-muted/30 text-sm;
-}
+        p {
+            @apply mt-0 mb-4;
+        }
 
-.josi-prose .alert-warning {
-    @apply p-3 border-l-2 border-orange-500/50 bg-muted/30 text-sm;
-}
+        h1 {
+            @apply mt-8 mb-4 text-3xl font-bold text-foreground;
+        }
+        h2 {
+            @apply mt-6 mb-3 text-2xl font-semibold text-foreground;
+        }
+        h3 {
+            @apply mt-5 mb-2 text-xl font-semibold text-foreground;
+        }
+        h4 {
+            @apply mt-4 mb-2 text-lg font-medium text-foreground;
+        }
+        h5 {
+            @apply mt-4 mb-2 text-base font-medium text-muted-foreground;
+        }
+        h6 {
+            @apply mt-4 mb-2 text-sm font-medium tracking-wide text-muted-foreground uppercase;
+        }
 
-.josi-prose .alert-important {
-    @apply p-3 border-l-2 border-red-400/50 bg-muted/30 text-sm;
-}
+        ul {
+            @apply list-disc space-y-2 pl-5;
+        }
+        ol {
+            @apply list-decimal space-y-2 pl-5;
+        }
 
-.josi-prose .alert-caution {
-    @apply p-3 border-l-2 border-yellow-500/50 bg-muted/30 text-sm;
-}
+        code {
+            @apply rounded-none bg-muted px-1 font-mono text-sm text-pink-700 dark:text-foreground;
+        }
 
-.alert-note h2,
-.alert-tip h2,
-.alert-warning h2,
-.alert-important h2,
-.alert-caution h2 {
-    @apply border-b-0 text-sm font-medium not-italic mb-1 mt-0;
-}
+        pre {
+            @apply my-4 overflow-x-auto rounded-none border bg-secondary p-4 text-sm text-foreground;
+        }
 
-.josi-prose .columns {
-    @apply grid grid-cols-1 md:grid-cols-2 gap-4;
-}
+        pre code {
+            @apply bg-transparent p-0 text-[length:inherit] text-inherit;
+        }
 
-.josi-prose .column {
-    @apply flex flex-col;
-}
+        hr {
+            @apply my-8 border-t;
+        }
 
-/* Tab styles */
-.josi-prose .panel-tabset {
-    @apply border border-border/50 rounded-md overflow-hidden;
-}
+        blockquote {
+            @apply border-l-4 pl-4 text-muted-foreground italic;
+        }
 
-.josi-prose .panel-tabset .tab-list {
-    @apply flex border-b border-border/50 bg-muted/20;
-}
+        a {
+            @apply font-medium text-ring underline decoration-ring/40 decoration-dotted underline-offset-[3px] transition-colors hover:decoration-ring hover:decoration-solid dark:text-primary dark:decoration-primary/40 dark:hover:decoration-primary;
+        }
 
-.josi-prose .panel-tabset .tab-button {
-    @apply px-3 py-2 text-sm cursor-pointer border-b-2 border-transparent hover:bg-muted/50 transition-colors not-italic text-muted-foreground;
-}
+        table {
+            @apply w-full caption-bottom text-sm;
 
-.josi-prose .panel-tabset .tab-button.active {
-    @apply border-foreground bg-background text-foreground;
-}
+            thead {
+                @apply [&_tr]:border-b;
+            }
+            tbody {
+                @apply [&_tr:last-child]:border-0;
+            }
+            tfoot {
+                @apply border-t bg-muted/50 font-medium [&>tr]:last:border-b-0;
+            }
+            tr {
+                @apply border-b transition-colors hover:bg-muted/50;
+            }
+            th {
+                @apply h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground;
+            }
+            td {
+                @apply p-2 align-middle whitespace-nowrap;
+            }
+            caption {
+                @apply mt-4 text-sm text-muted-foreground;
+            }
+        }
 
-.josi-prose .panel-tabset .tab-content {
-    @apply hidden p-2;
-}
+        /* Callouts, in the website's callout style. */
+        :is(.alert-note, .alert-tip, .alert-warning, .alert-important, .alert-caution) {
+            @apply relative my-6 space-y-2 rounded-none border-l-4 border-solid py-3 pr-2 pl-6;
 
-.josi-prose .panel-tabset .tab-content.active {
-    @apply block;
-}
+            h2 {
+                @apply mt-0 mb-1 text-base font-bold text-inherit;
+            }
 
-/* Code block styling */
-.josi-prose pre {
-    @apply p-3 rounded-md border border-border overflow-x-auto text-sm;
-}
+            > :last-child {
+                @apply mb-0;
+            }
+        }
 
-.josi-prose pre code {
-    @apply text-sm;
-}
+        .alert-note {
+            @apply border-indigo-300 bg-indigo-50 text-indigo-900 dark:border-indigo-500 dark:bg-indigo-500/10 dark:text-indigo-200;
+        }
+        .alert-warning {
+            @apply border-orange-300 bg-orange-50 text-orange-900 dark:border-orange-500 dark:bg-orange-500/10 dark:text-orange-200;
+        }
+        .alert-important {
+            @apply border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-500 dark:bg-rose-500/10 dark:text-rose-200;
+        }
+        .alert-tip {
+            @apply border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500 dark:bg-emerald-500/10 dark:text-emerald-200;
+        }
+        .alert-caution {
+            @apply border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500 dark:bg-amber-500/10 dark:text-amber-200;
+        }
 
-/* Collapsible code blocks */
-.josi-prose details.code-fold {
-    @apply border border-border/50 rounded-md mb-4;
-}
+        /* Margin notes. */
+        .aside {
+            @apply bg-muted/30 p-3 text-xs text-muted-foreground [&>:last-child]:mb-0 xl:absolute xl:right-0 xl:my-0 xl:w-48 xl:translate-x-full xl:bg-transparent xl:p-0 xl:pl-6;
+        }
 
-.josi-prose details.code-fold summary {
-    @apply px-3 py-2 bg-muted/30 cursor-pointer font-mono text-xs hover:bg-muted/50 transition-colors flex items-center gap-2;
-}
+        .columns {
+            @apply grid grid-cols-1 gap-4 md:grid-cols-2;
+        }
 
-.josi-prose details.code-fold summary::before {
-    content: "▶";
-    @apply inline-block transition-transform text-muted-foreground;
-}
+        .column {
+            @apply flex flex-col;
+        }
 
-.josi-prose details.code-fold[open] summary::before {
-    @apply rotate-90;
-}
+        /* Tabsets, as underlined tabs. */
+        .panel-tabset {
+            @apply my-4;
+        }
 
-.josi-prose details.code-fold pre {
-    @apply mt-0 rounded-t-none border-0 border-t border-border/50;
+        .panel-tabset .tab-list {
+            @apply flex gap-2 border-b border-border;
+        }
+
+        .panel-tabset .tab-button {
+            @apply -mb-px cursor-pointer border-b-2 border-transparent px-4 py-2 text-sm text-muted-foreground not-italic transition-colors hover:text-foreground;
+        }
+
+        .panel-tabset .tab-button.active {
+            @apply border-foreground font-semibold text-foreground;
+        }
+
+        .panel-tabset .tab-content {
+            @apply hidden pt-4;
+        }
+
+        .panel-tabset .tab-content.active {
+            @apply block;
+        }
+
+        /* Folded code, with a header row like the website's filename blocks. */
+        details.code-fold {
+            @apply mb-4 overflow-hidden border;
+        }
+
+        details.code-fold summary {
+            @apply flex cursor-pointer items-center gap-2 bg-secondary px-4 py-2 font-mono text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground;
+        }
+
+        details.code-fold summary::before {
+            content: "▶";
+            @apply inline-block transition-transform;
+        }
+
+        details.code-fold[open] summary::before {
+            @apply rotate-90;
+        }
+
+        details.code-fold pre {
+            @apply my-0 border-0 border-t;
+        }
+    }
 }

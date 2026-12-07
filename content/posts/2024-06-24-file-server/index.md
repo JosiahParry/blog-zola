@@ -1,7 +1,8 @@
 ---
 title: Static file server in R
 date: '2024-06-24'
-subtitle: '{plumber} is (always) the answer'
+extra:
+  subtitle: '{plumber} is (always) the answer'
 taxonomies:
   categories:
     - r

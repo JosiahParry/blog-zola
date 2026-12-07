@@ -1,6 +1,7 @@
 ---
 title: '{duckdb} or {duckplyr}? '
-subtitle: DuckDB and the R ecosystem
+extra:
+  subtitle: DuckDB and the R ecosystem
 date: '2024-05-24'
 taxonomies:
   categories:

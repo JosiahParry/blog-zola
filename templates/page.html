@@ -1,40 +1,95 @@
-{% extends "base.html" %} {% block title %}{{ page.title }} | {{ config.title |
-default(value="Blog") }}{% endblock %} {% block content %} {% include
-"sidebar.html" %}
+{% extends "base.html" %}
 
-<div class="p-12 sm:ml-64">
-    <div class="max-w-2xl mx-auto">
-        <h1 class="text-3xl font-medium italic mb-2">{{ page.title }}</h1>
+{% block title %}{{ page.title }} | {{ config.title | default(value="Blog") }}{% endblock %}
 
-        {% if page.description %}
-        <p class="text-xl font-light text-accent-foreground mb-4">
-            {{ page.description }}
-        </p>
-        {% endif %} {% if page.taxonomies.categories %}
-        <div class="flex flex-wrap gap-2 mb-4">
-            {% for category in page.taxonomies.categories %}
-            <a
-                href="/categories/{{ category }}"
-                class="badge-secondary cursor pointer"
-                >{{ category }}</a
-            >
-            {% endfor %}
-        </div>
-        {% endif %} {% if page.extra.description %}
-        <p class="text-muted-foreground mb-4">{{ page.extra.description }}</p>
-        {% endif %}
+{% block content %}
+{% include "sidebar.html" %}
 
-        <div class="flex gap-8 mb-6 text-sm">
-            {% if page.date %}
-            <div>
-                <span class="text-muted-foreground font-mono font-medium"
-                    >{{ page.date | date(format="%B %d, %Y") }}</span
-                >
+<div class="sm:ml-64">
+    <div class="relative mx-auto max-w-3xl px-6 py-12 xl:max-w-[63rem] xl:pr-56">
+        <article>
+            <div class="mb-4 border-b border-border pb-4">
+                {% if page.date %}
+                <time datetime="{{ page.date }}" class="font-mono text-xs text-muted-foreground">
+                    {{ page.date | date(format="%B %-d, %Y") }}
+                </time>
+                {% endif %}
+
+                <div class="mt-4 flex flex-col gap-y-4">
+                    <h1 class="text-3xl font-semibold tracking-tight">{{ page.title }}</h1>
+                    {% if page.extra.subtitle %}
+                    <p class="text-muted-foreground">{{ page.extra.subtitle }}</p>
+                    {% elif page.description %}
+                    <p class="text-muted-foreground">{{ page.description }}</p>
+                    {% elif page.extra.description %}
+                    <p class="text-muted-foreground">{{ page.extra.description }}</p>
+                    {% endif %}
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap gap-2">
+                            {% for category in page.taxonomies.categories | default(value=[]) %}
+                            <a href="{{ get_taxonomy_url(kind='categories', name=category) }}" class="badge-outline">{{ category }}</a>
+                            {% endfor %}
+                        </div>
+                        {% set slug = page.slug %}
+                        {% set linkedin_url = page.permalink ~ "?utm_source=linkedin&utm_medium=social&utm_campaign=" ~ slug %}
+                        {% set bluesky_url = page.permalink ~ "?utm_source=bluesky&utm_medium=social&utm_campaign=" ~ slug %}
+                        {% set copy_url = page.permalink ~ "?utm_source=link&utm_medium=share&utm_campaign=" ~ slug %}
+                        {% set bluesky_text = page.title ~ " " ~ bluesky_url %}
+                        {% if page.date %}
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-muted-foreground">Share</span>
+                            <a
+                                href="https://www.linkedin.com/sharing/share-offsite/?url={{ linkedin_url | urlencode_strict }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on LinkedIn"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                                    <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <circle cx="88" cy="84" r="12" fill="currentColor" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://bsky.app/intent/compose?text={{ bluesky_text | urlencode_strict }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on Bluesky"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                                </svg>
+                            </a>
+                            <button
+                                type="button"
+                                class="share-copy cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                                data-url="{{ copy_url }}"
+                                aria-label="Copy link"
+                            >
+                                <svg class="copy-icon size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                </svg>
+                                <svg class="check-icon hidden size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
-            {% endif %}
-        </div>
 
-        <div class="josi-prose">{{ page.content | safe }}</div>
+            <div class="josi-prose">{{ page.content | safe }}</div>
+        </article>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ get_url(path='js/share-links.js') }}" defer></script>
 {% endblock %}

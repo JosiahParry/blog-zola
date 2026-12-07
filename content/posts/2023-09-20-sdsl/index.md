@@ -1,6 +1,7 @@
 ---
 title: Spatial Data Science Across Languages
-subtitle: some key takeaways
+extra:
+  subtitle: some key takeaways
 freeze: true
 date: 2023-09-22T00:00:00.000Z
 taxonomies:

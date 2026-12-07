@@ -1,7 +1,8 @@
 ---
 title: Caching WebR from CDN
 date: '2024-06-13'
-subtitle: Notes from developing `webr-js-rs`
+extra:
+  subtitle: Notes from developing `webr-js-rs`
 taxonomies:
   categories:
     - webr

@@ -1,6 +1,7 @@
 ---
 title: Rust traits for R users
-subtitle: and how they'll make your package better
+extra:
+  subtitle: and how they'll make your package better
 taxonomies:
   categories:
     - rust

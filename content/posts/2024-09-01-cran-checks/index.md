@@ -1,6 +1,7 @@
 ---
 title: Get notified of failing CRAN checks
-subtitle: A GitHub Action for package developers
+extra:
+  subtitle: A GitHub Action for package developers
 date: '2024-09-01'
 taxonomies:
   categories:

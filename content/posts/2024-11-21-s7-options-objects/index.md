@@ -1,6 +1,7 @@
 ---
 title: S7 & Options objects
-subtitle: reimagining `readr::read_csv()`
+extra:
+  subtitle: reimagining `readr::read_csv()`
 author: Josiah Parry
 date: 2024-11-21T00:00:00.000Z
 taxonomies:

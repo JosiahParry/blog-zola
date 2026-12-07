@@ -241,7 +241,7 @@ provide an R only example in a reply to a tweet of mine. We can compare
 the speed of the two implementations. A pure Rust implementation and an
 R native implementation.
 
-{{< tweet philmassicotte 1646191363728240642 >}}
+{{< tweet user="philmassicotte" id="1646191363728240642" />}}
 
 Here we wrap his implementation into a function `count_seq_lapply()`.
 I’ve modified this implementation to handle the scenario where the first

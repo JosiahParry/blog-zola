@@ -4,23 +4,9 @@
 
 {% block content %}
 {% include "sidebar.html" %}
-
-<div class="p-12 sm:ml-64">
-    <div class="max-w-3xl mx-auto">
-        <h1 class="text-4xl font-bold italic mb-6">{{ term.name }}</h1>
-
-        <div class="space-y-4">
-            {% for page in term.pages %}
-            <article>
-                <a href="{{ page.permalink }}" class="block group">
-                    <h2 class="text-xl font-medium group-hover:underline">{{ page.title }}</h2>
-                    <time datetime="{{ page.date }}" class="text-sm text-muted-foreground font-mono">
-                        {{ page.date | date(format="%B %d, %Y") }}
-                    </time>
-                </a>
-            </article>
-            {% endfor %}
-        </div>
-    </div>
-</div>
+{% set list_title = "Posts in " ~ term.name %}
+{% set list_description = "" %}
+{% set list_pages = term.pages %}
+{% set active_category = term.name %}
+{% include "post_list.html" %}
 {% endblock %}

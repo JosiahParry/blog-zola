@@ -1,6 +1,7 @@
 ---
 title: Databases for Data Scientist
-subtitle: And why you probably dont need one
+extra:
+  subtitle: And why you probably dont need one
 date: '2024-05-16'
 taxonomies:
   categories:
