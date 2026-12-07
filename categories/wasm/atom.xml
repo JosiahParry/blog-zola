@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - wasm</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/wasm/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2025-04-30T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/wasm/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Building local packages for WebR</title>
+        <published>2025-04-30T00:00:00+00:00</published>
+        <updated>2025-04-30T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/building-for-webr/"/>
+        <id>https://josiah.rs/posts/building-for-webr/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/building-for-webr/">&lt;p&gt;We’ve recently &lt;a rel=&quot;external&quot; href=&quot;https://github.com/extendr/rextendr/pull/431&quot;&gt;added WebR
+support&lt;/a&gt; for
+&lt;a rel=&quot;external&quot; href=&quot;https://extendr.github.io/&quot;&gt;extendr&lt;/a&gt;.&lt;/p&gt;
+&lt;div class=&quot;alert-tip&quot;&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://docs.r-wasm.org/webr/latest/&quot;&gt;WebR&lt;/a&gt; is a distribution of the R
+programming language that runs natively in
+&lt;a rel=&quot;external&quot; href=&quot;https://webassembly.org/&quot;&gt;WebAssembly&lt;/a&gt;. WebAssembly is binary format
+that runs directly in the browser.&lt;/p&gt;
+&lt;p&gt;Using WebR means that R can be used directly by the browser /
+&lt;a rel=&quot;external&quot; href=&quot;https://developer.mozilla.org/en-US/docs/Web/JavaScript&quot;&gt;JavaScript&lt;/a&gt;
+without a backend server running R for you.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Typically, folks rely on &lt;a rel=&quot;external&quot; href=&quot;https://r-universe.dev/&quot;&gt;R-universe&lt;/a&gt; to build
+their packages for WebR. However, compiled packages require a bit more
+work. Figuring out how to build a package for WebR locally was
+surprsingly confusing and also very straightfoward.&lt;/p&gt;
+&lt;p&gt;I’ve releaned how to do this a few times now. Here is how it is done:&lt;/p&gt;
+&lt;h2 id=&quot;how-to-build-for-webr&quot;&gt;How to build for WebR&lt;/h2&gt;
+&lt;p&gt;The easiest way to build a local package for WebR is using the Docker
+image.&lt;/p&gt;
+&lt;p&gt;To do so, cd into your R package you want to build. Then spin up the
+Docker image and then enter R from inside of the container.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;docker&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; run&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;it&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-rm&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;v&lt;/span&gt;&lt;span&gt; $&lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt;PWD&lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;/output:/output&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;w&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; /output&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; ghcr.io/r-wasm/webr:main&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;R&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Then from R inside of the container, run &lt;code&gt;rwasm::build(&quot;.&quot;)&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;That’s it!&lt;/p&gt;
+&lt;p&gt;Thanks to &lt;a rel=&quot;external&quot; href=&quot;https://github.com/r-wasm/rwasm/issues/50#issuecomment-2827097396&quot;&gt;George
+Stagg&lt;/a&gt;
+for helping with this!&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Leptos &amp; wasm-bindgen</title>
+        <published>2024-01-15T00:00:00+00:00</published>
+        <updated>2024-01-15T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/2024-01-15/"/>
+        <id>https://josiah.rs/posts/2024-01-15/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/2024-01-15/">&lt;p&gt;As a side project, I’m trying to build a full stack web app with auth,
+session management etc. I do data science and no web-dev. I am &lt;em&gt;very&lt;/em&gt;
+out of my element. But no better way to learn than trial by fire.&lt;/p&gt;
+&lt;p&gt;I’m doing all of this through the Rust &lt;a rel=&quot;external&quot; href=&quot;https://leptos.dev/&quot;&gt;leptos&lt;/a&gt;
+framework. But the challenge is that javascript is always present and I
+can’t really get away from it for some things and making the two
+interact is honestly super tricky and is probably where most of my
+frustration with leptos has come from.&lt;/p&gt;
+&lt;p&gt;To be able to call javascript from your leptos app. You need to use
+something called
+&lt;a rel=&quot;external&quot; href=&quot;https://rustwasm.github.io/docs/wasm-bindgen/&quot;&gt;wasm-bindgen&lt;/a&gt;. This lets
+you call javascript functions from Rust.&lt;/p&gt;
+&lt;p&gt;Part of what I’m playing with involves &lt;a rel=&quot;external&quot; href=&quot;https://webr.r-wasm.org/&quot;&gt;webR&lt;/a&gt;.
+And I have a javascript file like so:&lt;/p&gt;
+&lt;div class=&quot;code-with-filename&quot;&gt;
+&lt;p&gt;&lt;strong&gt;webr.js&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;javascript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;import&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt; {&lt;/span&gt;&lt;span&gt; WebR&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span&gt; Console&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt; }&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; from&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;https://webr.r-wasm.org/latest/webr.mjs&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;const&lt;/span&gt;&lt;span&gt; webR&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt; new&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; WebR&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;await&lt;/span&gt;&lt;span&gt; webR&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;init&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;/*&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt; Create a webR console using the Console helper class &lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;*/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;const&lt;/span&gt;&lt;span&gt; webRConsole&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-b z-d-9 z-d-b&quot;&gt; new&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; Console&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;console&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;log&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;webR console started&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;webRConsole&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;run&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;webRConsole&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;stdin&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;options(&amp;#39;max.print&amp;#39; = 1000)&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;//&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt; a bunch of other stuff that fetches things from the DOM&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;export&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; async&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; function&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; resize_plot&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;w&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; h&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;    var&lt;/span&gt;&lt;span&gt; call&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;options(device = webr::canvas(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;span&gt; w&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;, &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;span&gt; h&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;))&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    console&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;log&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;call&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;    var&lt;/span&gt;&lt;span&gt; res&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span&gt; webRConsole&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;stdin&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;call&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;which will load webR at the start and exports a function to resize the
+plot window.&lt;/p&gt;
+&lt;p&gt;Now in a rust file I have:&lt;/p&gt;
+&lt;div class=&quot;code-with-filename&quot;&gt;
+&lt;p&gt;&lt;strong&gt;bindings.rs&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;rust&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;use&lt;/span&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt; wasm_bindgen&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;prelude&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;*&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;//&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt; create rust functions from the javascript functions&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-l-i z-d-15 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-13 z-l-i z-d-15 z-d-i&quot;&gt;wasm_bindgen&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-13 z-l-i z-d-15 z-d-i&quot;&gt;module &lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;/webr.js&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;extern&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;C&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;    pub&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; fn&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; resize_plot&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-d-10&quot;&gt;w&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; f64&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-d-10&quot;&gt; h&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; f64&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; -&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-13 z-l-i z-d-15 z-d-i&quot;&gt; JsValue&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;This lets me call &lt;code&gt;resize_plot()&lt;/code&gt; directly from my rust code which is
+super cool! However, because of the way that wasm-bindgen works,
+whatever is not contained inside of a function is execute on &lt;em&gt;every
+single page&lt;/em&gt; even where it is not needed.&lt;/p&gt;
+&lt;p&gt;Because I have &lt;code&gt;resize_plot()&lt;/code&gt; called in one of my leptos components it
+gets imported in the site-wide javascript via wasm-bindgen at
+&lt;code&gt;/pkg/myapp.js&lt;/code&gt;.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;javascript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;import&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt; {&lt;/span&gt;&lt;span&gt; resize_plot&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt; }&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; from&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;./snippets/myapp-aa4c1e3078dc6708/webr.js&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;On pages where this code isn’t needed or uses errors can abound which
+will break client side reactivity in leptos.&lt;/p&gt;
+&lt;p&gt;Now it’s a matter of having to figure out how to appropriately import
+and expose javascript functions so that no errors arise with
+wasm-bindgen.&lt;/p&gt;
+&lt;p&gt;In one case, I was able to move everything over to pure javascript which
+is fine. I’m unsure how I will handle others.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

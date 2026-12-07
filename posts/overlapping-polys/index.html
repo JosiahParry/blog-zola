@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            Fishnets and overlapping polygons | Josiah Parry
+        </title>
+
+        <!-- Tailwind + Basecoat CSS -->
+        <link rel="stylesheet" href="https://josiah.rs/css/style.css" />
+
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap" rel="stylesheet">
+
+        <!-- Determine theme before loading syntax highlighting -->
+        <script>
+            (() => {
+                const stored = localStorage.getItem("themeMode");
+                // Use stored preference if exists, otherwise always default to dark
+                const isDark = stored ? stored === "dark" : true;
+
+                if (isDark) {
+                    document.documentElement.classList.add("dark");
+                }
+            })();
+        </script>
+
+        <!-- Syntax highlighting themes -->
+        <link rel="stylesheet" href="https://josiah.rs/giallo-dark.css" id="syntax-dark" />
+        <link rel="stylesheet" href="https://josiah.rs/giallo-light.css" id="syntax-light" />
+
+        <!-- KaTeX for math rendering -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+        />
+
+        <!-- PostHog analytics -->
+        <script>
+            !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init ir nr qi rr ar Ze er capture calculateEventProperties dr register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty cr hr createPersonProfile setInternalOrTestUser pr Xe gr opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing lr debug At vr getPageViewId captureTraceFeedback captureTraceMetric Je".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+            posthog.init('phc_6GJw8ydX1jrmG8VxPr3b2Ff41O3zzUNmpFS1NcQ0d3x', {
+                api_host: 'https://us.i.posthog.com',
+                defaults: '2026-01-30',
+                person_profiles: 'identified_only',
+            })
+        </script>
+
+        
+    </head>
+    <body class="min-h-screen bg-background text-foreground">
+        <main>
+
+
+
+
+<button
+    data-drawer-target="default-sidebar"
+    data-drawer-toggle="default-sidebar"
+    aria-controls="default-sidebar"
+    type="button"
+    class="m-3 inline-flex size-9 items-center justify-center border border-border bg-background text-foreground sm:hidden"
+>
+    <span class="sr-only">Open sidebar</span>
+    <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
+    </svg>
+</button>
+
+<aside
+    id="default-sidebar"
+    class="fixed top-0 left-0 z-40 h-full w-64 -translate-x-full transition-transform sm:translate-x-0"
+    aria-label="Sidebar"
+>
+    <div class="flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-background text-sidebar-foreground">
+        <div class="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-5">
+            <a href="https://josiah.rs" class="font-mono text-base font-semibold">
+                Josiah Parry
+            </a>
+            <button
+                type="button"
+                aria-label="Toggle dark mode"
+                onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))"
+                class="flex size-8 items-center justify-center border border-sidebar-border text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+            >
+                <svg class="hidden size-4 dark:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2" />
+                    <path d="M12 20v2" />
+                    <path d="m4.93 4.93 1.41 1.41" />
+                    <path d="m17.66 17.66 1.41 1.41" />
+                    <path d="M2 12h2" />
+                    <path d="M20 12h2" />
+                    <path d="m6.34 17.66-1.41 1.41" />
+                    <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+                <svg class="block size-4 dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="relative border-b border-sidebar-border p-3">
+            <div class="relative m-1">
+                <svg class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                    type="search"
+                    placeholder="Search posts"
+                    class="input w-full bg-transparent pr-12 pl-9 text-sm"
+                    id="search-input"
+                />
+                <kbd class="pointer-events-none absolute top-1/2 right-2 flex h-5 -translate-y-1/2 items-center gap-1 border border-sidebar-border bg-muted px-1.5 font-mono text-[10px] leading-none text-muted-foreground"><span>⌘</span><span>K</span></kbd>
+                <div
+                    id="search-results"
+                    class="absolute top-full left-0 z-50 mt-1 hidden max-h-96 w-96 overflow-y-auto border border-border bg-background p-2 shadow-lg"
+                ></div>
+            </div>
+
+            <nav class="mt-3">
+                <ul class="flex flex-col gap-0.5">
+                    <li>
+                        <a href="https://josiah.rs" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                                <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            </svg>
+                            Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/about/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="5" />
+                                <path d="M20 21a8 8 0 0 0-16 0" />
+                            </svg>
+                            About
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/posts/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 bg-sidebar-primary font-medium text-sidebar-primary-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+                                <path d="M18 14h-8" />
+                                <path d="M15 18h-5" />
+                                <path d="M10 6h8v4h-8V6Z" />
+                            </svg>
+                            Posts
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="border-b border-sidebar-border p-3">
+            <h2 class="px-3 pt-1 pb-2 text-xs text-muted-foreground">Socials</h2>
+            <ul class="flex flex-col gap-0.5">
+                <li>
+                    <a href="https://www.youtube.com/@josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <polygon points="160 128 112 96 112 160 160 128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M24,128c0,29.910,3.07,47.45,5.41,56.47A16,16,0,0,0,39,195.42C72.52,208.35,128,208,128,208s55.48.35,89-12.58a16,16,0,0,0,9.630-10.95c2.34-9,5.410-26.560,5.410-56.470s-3.070-47.450-5.410-56.470a16,16,0,0,0-9.630-11C183.48,47.65,128,48,128,48s-55.48-.35-89,12.58a16,16,0,0,0-9.630,11C27.07,80.54,24,98.09,24,128Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        YouTube
+                    </a>
+                </li>
+                <li>
+                    <a href="https://www.linkedin.com/in/josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <circle cx="88" cy="84" r="12" fill="currentColor" />
+                        </svg>
+                        LinkedIn
+                    </a>
+                </li>
+                <li>
+                    <a href="http://github.com/josiahparry/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M119.83,56A52,52,0,0,0,76,32a51.92,51.92,0,0,0-3.49,44.7A49.28,49.28,0,0,0,64,104v8a48,48,0,0,0,48,48h48a48,48,0,0,0,48-48v-8a49.28,49.28,0,0,0-8.51-27.3A51.92,51.92,0,0,0,196,32a52,52,0,0,0-43.83,24Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,232V192a32,32,0,0,1,32-32h0a32,32,0,0,1,32,32v40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,208H72a32,32,0,0,1-32-32A32,32,0,0,0,8,144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        GitHub
+                    </a>
+                </li>
+                <li>
+                    <a href="https://fosstodon.org/@josi" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M160,224H72a32,32,0,0,1-32-32V72A32,32,0,0,1,72,40H184a32,32,0,0,1,32,32v72a32,32,0,0,1-32,32H40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M128,136V104a24,24,0,0,0-48,0v32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M176,136V104a24,24,0,0,0-48,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        Mastodon
+                    </a>
+                </li>
+                <li>
+                    <a href="https://bsky.app/profile/josiahparry.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.290 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.040-2.653 2.561-4.504 2.246 3.236.551 4.060 2.375 2.281 4.200-3.376 3.464-4.852-.870-5.230-1.980-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.110-1.855 5.444-5.231 1.980-1.778-1.825-.955-3.650 2.280-4.200-1.850.315-3.932-.205-4.503-2.246C.28 6.737 0 3.120 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                        </svg>
+                        Bluesky
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="border-b border-sidebar-border p-5">
+            <a href="https://ricochet.rs" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 transition-colors hover:text-muted-foreground">
+                <span aria-hidden="true" class="size-5 shrink-0 bg-current [mask:url('/ricochet-logo.svg')_center/contain_no-repeat]"></span>
+                <span class="font-mono text-lg font-semibold">ricochet</span>
+                <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 7h10v10" />
+                    <path d="M7 17 17 7" />
+                </svg>
+            </a>
+            <p class="mt-3 text-base text-sidebar-foreground/80">The data science<br />deployment platform.</p>
+        </div>
+    </div>
+</aside>
+
+
+<div class="sm:ml-64">
+    <div class="relative mx-auto max-w-3xl px-6 py-12 xl:max-w-[63rem] xl:pr-56">
+        <article>
+            <div class="mb-4 border-b border-border pb-4">
+                
+                <time datetime="2022-11-17T00:00:00Z" class="font-mono text-xs text-muted-foreground">
+                    November 17, 2022
+                </time>
+                
+
+                <div class="mt-4 flex flex-col gap-y-4">
+                    <h1 class="text-3xl font-semibold tracking-tight">Fishnets and overlapping polygons</h1>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap gap-2">
+                            
+                            <a href="https://josiah.rs/categories/r/" class="badge-outline">r</a>
+                            
+                            <a href="https://josiah.rs/categories/spatial/" class="badge-outline">spatial</a>
+                            
+                            <a href="https://josiah.rs/categories/tutorial/" class="badge-outline">tutorial</a>
+                            
+                        </div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-muted-foreground">Share</span>
+                            <a
+                                href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjosiah%2Ers%2Fposts%2Foverlapping%2Dpolys%2F%3Futm%5Fsource%3Dlinkedin%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Doverlapping%2Dpolys"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on LinkedIn"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                                    <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <circle cx="88" cy="84" r="12" fill="currentColor" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://bsky.app/intent/compose?text=Fishnets%20and%20overlapping%20polygons%20https%3A%2F%2Fjosiah%2Ers%2Fposts%2Foverlapping%2Dpolys%2F%3Futm%5Fsource%3Dbluesky%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Doverlapping%2Dpolys"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on Bluesky"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                                </svg>
+                            </a>
+                            <button
+                                type="button"
+                                class="share-copy cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                                data-url="https://josiah.rs/posts/overlapping-polys/?utm_source=link&amp;utm_medium=share&amp;utm_campaign=overlapping-polys"
+                                aria-label="Copy link"
+                            >
+                                <svg class="copy-icon size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                </svg>
+                                <svg class="check-icon hidden size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="josi-prose"><script src="index_files/libs/core-js-2.5.3/shim.min.js"></script>
+<script src="index_files/libs/react-18.2.0/react.min.js"></script>
+<script src="index_files/libs/react-18.2.0/react-dom.min.js"></script>
+<script src="index_files/libs/reactwidget-2.0.0/react-tools.js"></script>
+<link href="index_files/libs/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet" />
+<script src="index_files/libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<link href="index_files/libs/reactable-0.4.5/reactable.css" rel="stylesheet" />
+<script src="index_files/libs/reactable-binding-0.4.5/reactable.js"></script>
+<p>Today a question was asked in the geocompr discord. I wanted to share
+part of the solution as I think it covers 2 helpful things:</p>
+<ul>
+<li>making a fishnet grid</li>
+<li>calculating the area of overlap between two polygons</li>
+</ul>
+<p>For this example I’m using data from the <a rel="external" href="http://gis.atlantaga.gov/?page=OPEN-DATA-HUB">Atlanta GIS Open Data
+Portal</a>. Specifically
+using the <a rel="external" href="https://dpcd-coaplangis.opendata.arcgis.com/maps/future-land-use-">future land use
+polygons</a>.</p>
+<p>I’ve downloaded a local copy of the data as a geojson. But you can read
+it using the ArcGIS Feature Server it is hosted on.</p>
+<h3 id="objective">Objective</h3>
+<p>Create a map of Atlanta, visualized as a hexagon grid, that displays the
+amount of planned mixed use zoning. This will be done in the following
+sequence:</p>
+<ol>
+<li>Creating a fishnet (hexagon) grid over the city</li>
+<li>Creating intersected polygons</li>
+<li>Calculate the area of intersected polygons</li>
+<li>Join back to the original fishnet grid</li>
+<li>visualized.</li>
+</ol>
+<h3 id="mixed-use-zoning">Mixed-use zoning</h3>
+<p>Start by loading sf, dplyr, and ggplot2. sf for our spatial work, dplyr
+for making our lives easier, and ggplot2 for a bad map later.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-9 z-d-9">library</span><span>(</span><span>sf</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">library</span><span>(</span><span>dplyr</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">library</span><span>(</span><span>ggplot2</span><span>)</span></span></code></pre>
+<p>We read in our data (mine is local). You can use the commented out code
+to read directly from the ArcGIS feature server.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># read from the ArcGIS feature server</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># st_read(&quot;https://services5.arcgis.com/5RxyIIJ9boPdptdo/arcgis/rest/services/Land_Use_Future/FeatureServer/0/query?outFields=*&amp;where=1%3D1&amp;f=geojson&quot;)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>future_land_use</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> read_sf</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">Future_Land_Use_.geojson</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  mutate</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">geometry</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> st_make_valid</span><span>(</span><span>geometry</span><span>)</span><span>)</span></span></code></pre>
+<p>Let’s look at the different land use descriptions.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>future_land_use</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  st_drop_geometry</span><span>(</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  count</span><span>(</span><span>LANDUSEDESC</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> sort</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-10 z-d-12"> TRUE</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">  reactable</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">reactable</span><span>(</span><span>)</span></span></code></pre><div class="reactable html-widget html-fill-item" id="htmlwidget-69e006ce736600915a0c" style="width:auto;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-69e006ce736600915a0c">{"x":{"tag":{"name":"Reactable","attribs":{"data":{"LANDUSEDESC":["Open Space","Low-Density Commercial","Medium-Density Residential","Low-Density Residential","Mixed-Use","Single-Family Residential","High-Density Residential","Community Facilities","Industrial","Office/Institutional","Mixed-Use Medium-Density","Mixed-Use Low-Density","Mixed-Use High-Density","High-Density Commercial","Very High-Density Residential","Mixed Use-High Density","Transportation/Communications/Utilities","Mixed Use-Low Density","Office/Institutional/Residential","Private Open Space","High-Density Mixed-Use","Mixed Use-Medium Density","Business Park","Industrial-Mixed Use",null],"n":[385,275,266,179,137,115,112,89,81,50,34,33,23,22,22,8,7,6,4,4,3,2,1,1,1]},"columns":[{"id":"LANDUSEDESC","name":"LANDUSEDESC","type":"character"},{"id":"n","name":"n","type":"numeric"}],"dataKey":"44ca7976bdd855e4c8ea13b049e53c79"},"children":[]},"class":"reactR_markup"},"evals":[],"jsHooks":[]}</script>
+<p>To see a disgusting map with a bad legend run the following.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>future_land_use</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  ggplot</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">aes</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">fill</span><span class="z-l-2 z-d-5"> =</span><span> LANDUSEDESC</span><span>)</span><span>)</span><span class="z-l-2 z-d-5"> +</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  geom_sf</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">lwd</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-16 z-d-16"> 0.15</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> color</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">black</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span></code></pre>
+<p>We can see that there are a bunch of different descriptions for
+different types of mixed use zoning. Let’s filter down to descriptions
+that have <code>"Mixed-Use"</code> or <code>"Mixed Use"</code> and visualize them.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># how much area of mixed use land use?</span></span>
+<span class="giallo-l"><span>mixed_use</span><span class="z-l-2 z-d-5"> &lt;-</span><span> future_land_use</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  filter</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">grepl</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">Mixed-Use|Mixed Use</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5"> ,</span><span> LANDUSEDESC</span><span>)</span><span>)</span><span> </span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">ggplot</span><span>(</span><span>)</span><span class="z-l-2 z-d-5"> +</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  geom_sf</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">data</span><span class="z-l-2 z-d-5"> =</span><span> mixed_use</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> fill</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">blue</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> color</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-10 z-d-12"> NA</span><span>)</span><span class="z-l-2 z-d-5"> +</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  theme_void</span><span>(</span><span>)</span></span></code></pre>
+<p><img src="https://josiah.rs/posts/overlapping-polys/index_files/figure-commonmark/unnamed-chunk-5-1.png" alt="" /></p>
+<h3 id="making-a-fishnet-grid">Making a fishnet grid</h3>
+<p>Having made a fishnet grid quite a few times, I’ve got this handy
+function. In essence we create a grid over our target geometry and we
+keep only those locations from the grid that intersect eachother. If we
+dont’, we have a square shaped grid.</p>
+<p>It is important that you create an ID for the grid, otherwise when we
+intersect later you’ll not know what is being intersected.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>make_fishnet</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">geometry</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> n</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-16 z-d-16"> 10</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> hex</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-10 z-d-12"> TRUE</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  g</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> st_make_grid</span><span>(</span><span>geometry</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> square</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-2 z-d-5"> !</span><span>hex</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> n</span><span class="z-l-2 z-d-5"> =</span><span> n</span><span>)</span></span>
+<span class="giallo-l"><span>  g</span><span>[</span><span class="z-l-3 z-l-i z-d-2 z-d-i">lengths</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">st_intersects</span><span>(</span><span>g</span><span class="z-l-2 z-d-5">,</span><span> geometry</span><span>)</span><span>)</span><span class="z-l-2 z-d-5"> !=</span><span class="z-l-16 z-d-16"> 0</span><span>]</span><span> </span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>grd</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> make_fishnet</span><span>(</span><span>future_land_use</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> n</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-16 z-d-16"> 40</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  st_as_sf</span><span>(</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  mutate</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">hex_id</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> row_number</span><span>(</span><span>)</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">plot</span><span>(</span><span>grd</span><span>)</span></span></code></pre>
+<p><img src="https://josiah.rs/posts/overlapping-polys/index_files/figure-commonmark/unnamed-chunk-6-1.png" alt="" /></p>
+<p>Man, I love maps of sequential IDs.</p>
+<p>Next, we split our mixed use polygons based on the hexagons.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># how much area in each hexagon</span></span>
+<span class="giallo-l"><span>lu_intersects</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> st_intersection</span><span>(</span><span>mixed_use</span><span class="z-l-2 z-d-5">,</span><span> grd</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>Warning: attribute variables are assumed to be spatially constant throughout</span></span>
+<span class="giallo-l"><span>all geometries</span></span></code></pre>
+<p>Then we calculate the area of each resultant shape.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>overlap_area</span><span class="z-l-2 z-d-5"> &lt;-</span><span> lu_intersects</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  mutate</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">area</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> st_area</span><span>(</span><span>geometry</span><span>)</span><span>)</span><span> </span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">plot</span><span>(</span><span>overlap_area</span><span>[</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">area</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span><span>)</span></span></code></pre>
+<p><img src="https://josiah.rs/posts/overlapping-polys/index_files/figure-commonmark/unnamed-chunk-8-1.png" alt="" /></p>
+<p>The next step here is to take the split polygons, and join the data back
+to the hexagons. I use a right join because they don’t get enough love.
+And also because if you try to do a join with two sf objects they’ll
+scream!!.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># join it back to the grid</span></span>
+<span class="giallo-l"><span>hex_area_overlap</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> st_drop_geometry</span><span>(</span><span>overlap_area</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  select</span><span>(</span><span>hex_id</span><span class="z-l-2 z-d-5">,</span><span> area</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  right_join</span><span>(</span><span>grd</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> by</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">hex_id</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  st_as_sf</span><span>(</span><span>)</span><span> </span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>hex_area_overlap</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>Simple feature collection with 1381 features and 2 fields</span></span>
+<span class="giallo-l"><span>Geometry type: POLYGON</span></span>
+<span class="giallo-l"><span>Dimension:     XY</span></span>
+<span class="giallo-l"><span>Bounding box:  xmin: -84.55738 ymin: 33.64417 xmax: -84.28635 ymax: 33.88926</span></span>
+<span class="giallo-l"><span>Geodetic CRS:  WGS 84</span></span>
+<span class="giallo-l"><span># A tibble: 1,381 × 3</span></span>
+<span class="giallo-l"><span>   hex_id    area                                                              x</span></span>
+<span class="giallo-l"><span>    &lt;int&gt;   [m^2]                                                  &lt;POLYGON [°]&gt;</span></span>
+<span class="giallo-l"><span> 1     72 160485. ((-84.5182 33.65548, -84.52146 33.65737, -84.52146 33.66114, …</span></span>
+<span class="giallo-l"><span> 2     84  44538. ((-84.51493 33.64983, -84.5182 33.65171, -84.5182 33.65548, -…</span></span>
+<span class="giallo-l"><span> 3     85 176134. ((-84.51493 33.66114, -84.5182 33.66302, -84.5182 33.66679, -…</span></span>
+<span class="giallo-l"><span> 4     87   5049. ((-84.51493 33.68376, -84.5182 33.68565, -84.5182 33.68942, -…</span></span>
+<span class="giallo-l"><span> 5     97 380145. ((-84.51167 33.65548, -84.51493 33.65737, -84.51493 33.66114,…</span></span>
+<span class="giallo-l"><span> 6    100 110821. ((-84.51167 33.68942, -84.51493 33.6913, -84.51493 33.69507, …</span></span>
+<span class="giallo-l"><span> 7    106   8232. ((-84.51167 33.75729, -84.51493 33.75917, -84.51493 33.76294,…</span></span>
+<span class="giallo-l"><span> 8    110 109249. ((-84.5084 33.64983, -84.51167 33.65171, -84.51167 33.65548, …</span></span>
+<span class="giallo-l"><span> 9    111 150687. ((-84.5084 33.66114, -84.51167 33.66302, -84.51167 33.66679, …</span></span>
+<span class="giallo-l"><span>10    113 141654. ((-84.5084 33.68376, -84.51167 33.68565, -84.51167 33.68942, …</span></span>
+<span class="giallo-l"><span># ℹ 1,371 more rows</span></span></code></pre>
+<p>Now plot it!</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">ggplot</span><span>(</span><span>hex_area_overlap</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> aes</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">fill</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> as.numeric</span><span>(</span><span>area</span><span>)</span><span>)</span><span>)</span><span class="z-l-2 z-d-5"> +</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  geom_sf</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">color</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">black</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> lwd</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-16 z-d-16"> 0.15</span><span>)</span><span class="z-l-2 z-d-5"> +</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  theme_void</span><span>(</span><span>)</span><span class="z-l-2 z-d-5"> +</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  scale_fill_viridis_c</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    option</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">plasma</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    na.value</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-10 z-d-12"> NA</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    labels</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-13 z-d-15"> scales</span><span class="z-l-2 z-d-5">::</span><span>comma</span></span>
+<span class="giallo-l"><span>    )</span><span class="z-l-2 z-d-5"> +</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  labs</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">fill</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Area of mixed-use zoning (m)</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span></code></pre>
+<p><img src="https://josiah.rs/posts/overlapping-polys/index_files/figure-commonmark/unnamed-chunk-10-1.png" alt="" /></p>
+</div>
+        </article>
+    </div>
+</div>
+</main>
+
+        
+
+        <!-- Basecoat JS for interactive components -->
+        <script
+            src="https://josiah.rs/js/basecoat/basecoat.min.js"
+            defer
+        ></script>
+        <!-- Basecoat sidebar component -->
+        <script
+            src="https://josiah.rs/js/basecoat/sidebar.min.js"
+            defer
+        ></script>
+        <!-- Sidebar toggle for mobile -->
+        <script src="https://josiah.rs/js/sidebar-toggle.js" defer></script>
+        <!-- Custom tabs for panel-tabset -->
+        <script src="https://josiah.rs/js/tabs.js" defer></script>
+        <!-- Search functionality -->
+        <script src="https://josiah.rs/js/search.js" defer></script>
+        <script>
+            (() => {
+                const apply = (dark) => {
+                    document.documentElement.classList.toggle("dark", dark);
+
+                    // Toggle syntax highlighting themes via media attribute
+                    const darkSyntax = document.getElementById("syntax-dark");
+                    const lightSyntax = document.getElementById("syntax-light");
+                    if (darkSyntax && lightSyntax) {
+                        darkSyntax.media = dark ? "all" : "not all";
+                        lightSyntax.media = dark ? "not all" : "all";
+                    }
+
+                    try {
+                        localStorage.setItem(
+                            "themeMode",
+                            dark ? "dark" : "light",
+                        );
+                    } catch (_) {}
+                };
+
+                document.addEventListener("basecoat:theme", (event) => {
+                    const mode = event.detail?.mode;
+                    apply(
+                        mode === "dark"
+                            ? true
+                            : mode === "light"
+                              ? false
+                              : !document.documentElement.classList.contains(
+                                    "dark",
+                                ),
+                    );
+                });
+            })();
+        </script>
+        <!-- KaTeX auto-render -->
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+        ></script>
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });"
+        ></script>
+        
+<script src="https://josiah.rs/js/share-links.js" defer></script>
+
+    </body>
+</html>

@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            Feeling rusty: counting characters | Josiah Parry
+        </title>
+
+        <!-- Tailwind + Basecoat CSS -->
+        <link rel="stylesheet" href="https://josiah.rs/css/style.css" />
+
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap" rel="stylesheet">
+
+        <!-- Determine theme before loading syntax highlighting -->
+        <script>
+            (() => {
+                const stored = localStorage.getItem("themeMode");
+                // Use stored preference if exists, otherwise always default to dark
+                const isDark = stored ? stored === "dark" : true;
+
+                if (isDark) {
+                    document.documentElement.classList.add("dark");
+                }
+            })();
+        </script>
+
+        <!-- Syntax highlighting themes -->
+        <link rel="stylesheet" href="https://josiah.rs/giallo-dark.css" id="syntax-dark" />
+        <link rel="stylesheet" href="https://josiah.rs/giallo-light.css" id="syntax-light" />
+
+        <!-- KaTeX for math rendering -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+        />
+
+        <!-- PostHog analytics -->
+        <script>
+            !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init ir nr qi rr ar Ze er capture calculateEventProperties dr register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty cr hr createPersonProfile setInternalOrTestUser pr Xe gr opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing lr debug At vr getPageViewId captureTraceFeedback captureTraceMetric Je".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+            posthog.init('phc_6GJw8ydX1jrmG8VxPr3b2Ff41O3zzUNmpFS1NcQ0d3x', {
+                api_host: 'https://us.i.posthog.com',
+                defaults: '2026-01-30',
+                person_profiles: 'identified_only',
+            })
+        </script>
+
+        
+    </head>
+    <body class="min-h-screen bg-background text-foreground">
+        <main>
+
+
+
+
+<button
+    data-drawer-target="default-sidebar"
+    data-drawer-toggle="default-sidebar"
+    aria-controls="default-sidebar"
+    type="button"
+    class="m-3 inline-flex size-9 items-center justify-center border border-border bg-background text-foreground sm:hidden"
+>
+    <span class="sr-only">Open sidebar</span>
+    <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
+    </svg>
+</button>
+
+<aside
+    id="default-sidebar"
+    class="fixed top-0 left-0 z-40 h-full w-64 -translate-x-full transition-transform sm:translate-x-0"
+    aria-label="Sidebar"
+>
+    <div class="flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-background text-sidebar-foreground">
+        <div class="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-5">
+            <a href="https://josiah.rs" class="font-mono text-base font-semibold">
+                Josiah Parry
+            </a>
+            <button
+                type="button"
+                aria-label="Toggle dark mode"
+                onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))"
+                class="flex size-8 items-center justify-center border border-sidebar-border text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+            >
+                <svg class="hidden size-4 dark:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2" />
+                    <path d="M12 20v2" />
+                    <path d="m4.93 4.93 1.41 1.41" />
+                    <path d="m17.66 17.66 1.41 1.41" />
+                    <path d="M2 12h2" />
+                    <path d="M20 12h2" />
+                    <path d="m6.34 17.66-1.41 1.41" />
+                    <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+                <svg class="block size-4 dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="relative border-b border-sidebar-border p-3">
+            <div class="relative m-1">
+                <svg class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                    type="search"
+                    placeholder="Search posts"
+                    class="input w-full bg-transparent pr-12 pl-9 text-sm"
+                    id="search-input"
+                />
+                <kbd class="pointer-events-none absolute top-1/2 right-2 flex h-5 -translate-y-1/2 items-center gap-1 border border-sidebar-border bg-muted px-1.5 font-mono text-[10px] leading-none text-muted-foreground"><span>⌘</span><span>K</span></kbd>
+                <div
+                    id="search-results"
+                    class="absolute top-full left-0 z-50 mt-1 hidden max-h-96 w-96 overflow-y-auto border border-border bg-background p-2 shadow-lg"
+                ></div>
+            </div>
+
+            <nav class="mt-3">
+                <ul class="flex flex-col gap-0.5">
+                    <li>
+                        <a href="https://josiah.rs" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                                <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            </svg>
+                            Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/about/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="5" />
+                                <path d="M20 21a8 8 0 0 0-16 0" />
+                            </svg>
+                            About
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/posts/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 bg-sidebar-primary font-medium text-sidebar-primary-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+                                <path d="M18 14h-8" />
+                                <path d="M15 18h-5" />
+                                <path d="M10 6h8v4h-8V6Z" />
+                            </svg>
+                            Posts
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="border-b border-sidebar-border p-3">
+            <h2 class="px-3 pt-1 pb-2 text-xs text-muted-foreground">Socials</h2>
+            <ul class="flex flex-col gap-0.5">
+                <li>
+                    <a href="https://www.youtube.com/@josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <polygon points="160 128 112 96 112 160 160 128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M24,128c0,29.910,3.07,47.45,5.41,56.47A16,16,0,0,0,39,195.42C72.52,208.35,128,208,128,208s55.48.35,89-12.58a16,16,0,0,0,9.630-10.95c2.34-9,5.410-26.560,5.410-56.470s-3.070-47.450-5.410-56.470a16,16,0,0,0-9.630-11C183.48,47.65,128,48,128,48s-55.48-.35-89,12.58a16,16,0,0,0-9.630,11C27.07,80.54,24,98.09,24,128Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        YouTube
+                    </a>
+                </li>
+                <li>
+                    <a href="https://www.linkedin.com/in/josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <circle cx="88" cy="84" r="12" fill="currentColor" />
+                        </svg>
+                        LinkedIn
+                    </a>
+                </li>
+                <li>
+                    <a href="http://github.com/josiahparry/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M119.83,56A52,52,0,0,0,76,32a51.92,51.92,0,0,0-3.49,44.7A49.28,49.28,0,0,0,64,104v8a48,48,0,0,0,48,48h48a48,48,0,0,0,48-48v-8a49.28,49.28,0,0,0-8.51-27.3A51.92,51.92,0,0,0,196,32a52,52,0,0,0-43.83,24Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,232V192a32,32,0,0,1,32-32h0a32,32,0,0,1,32,32v40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,208H72a32,32,0,0,1-32-32A32,32,0,0,0,8,144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        GitHub
+                    </a>
+                </li>
+                <li>
+                    <a href="https://fosstodon.org/@josi" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M160,224H72a32,32,0,0,1-32-32V72A32,32,0,0,1,72,40H184a32,32,0,0,1,32,32v72a32,32,0,0,1-32,32H40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M128,136V104a24,24,0,0,0-48,0v32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M176,136V104a24,24,0,0,0-48,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        Mastodon
+                    </a>
+                </li>
+                <li>
+                    <a href="https://bsky.app/profile/josiahparry.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.290 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.040-2.653 2.561-4.504 2.246 3.236.551 4.060 2.375 2.281 4.200-3.376 3.464-4.852-.870-5.230-1.980-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.110-1.855 5.444-5.231 1.980-1.778-1.825-.955-3.650 2.280-4.200-1.850.315-3.932-.205-4.503-2.246C.28 6.737 0 3.120 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                        </svg>
+                        Bluesky
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="border-b border-sidebar-border p-5">
+            <a href="https://ricochet.rs" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 transition-colors hover:text-muted-foreground">
+                <span aria-hidden="true" class="size-5 shrink-0 bg-current [mask:url('/ricochet-logo.svg')_center/contain_no-repeat]"></span>
+                <span class="font-mono text-lg font-semibold">ricochet</span>
+                <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 7h10v10" />
+                    <path d="M7 17 17 7" />
+                </svg>
+            </a>
+            <p class="mt-3 text-base text-sidebar-foreground/80">The data science<br />deployment platform.</p>
+        </div>
+    </div>
+</aside>
+
+
+<div class="sm:ml-64">
+    <div class="relative mx-auto max-w-3xl px-6 py-12 xl:max-w-[63rem] xl:pr-56">
+        <article>
+            <div class="mb-4 border-b border-border pb-4">
+                
+                <time datetime="2023-04-13T00:00:00Z" class="font-mono text-xs text-muted-foreground">
+                    April 13, 2023
+                </time>
+                
+
+                <div class="mt-4 flex flex-col gap-y-4">
+                    <h1 class="text-3xl font-semibold tracking-tight">Feeling rusty: counting characters</h1>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap gap-2">
+                            
+                            <a href="https://josiah.rs/categories/rust/" class="badge-outline">rust</a>
+                            
+                            <a href="https://josiah.rs/categories/r/" class="badge-outline">r</a>
+                            
+                        </div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-muted-foreground">Share</span>
+                            <a
+                                href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjosiah%2Ers%2Fposts%2Fcounting%2Dchars%2F%3Futm%5Fsource%3Dlinkedin%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Dcounting%2Dchars"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on LinkedIn"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                                    <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <circle cx="88" cy="84" r="12" fill="currentColor" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://bsky.app/intent/compose?text=Feeling%20rusty%3A%20counting%20characters%20https%3A%2F%2Fjosiah%2Ers%2Fposts%2Fcounting%2Dchars%2F%3Futm%5Fsource%3Dbluesky%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Dcounting%2Dchars"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on Bluesky"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                                </svg>
+                            </a>
+                            <button
+                                type="button"
+                                class="share-copy cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                                data-url="https://josiah.rs/posts/counting-chars/?utm_source=link&amp;utm_medium=share&amp;utm_campaign=counting-chars"
+                                aria-label="Copy link"
+                            >
+                                <svg class="copy-icon size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                </svg>
+                                <svg class="check-icon hidden size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="josi-prose"><p>I’m working on a new video for you all on GeoHashes. As I keep working
+on my slides and script I keep finding new things I want to explore or
+that I need to write. Recently, that was to compare multiple geohashes
+to a known geohash. The goal of that is to count how many of the first
+characters matched a reference. If there are matching leading characters
+between a geohashes that means that they are in the same geohash at some
+level of precision. Knowing that number of shared characters tells us at
+what level of precision they coexist. The challenge is that there isn’t
+any easy way to do that in base R or packages I could find. So, what do
+we do when we can’t find something to do a task for us? We make it.</p>
+<p>For these small tasks that require a lot of iteration and counting, I’ve
+been leaning on Rust a lot more. I find it actually <em>easier</em> for the
+more computer sciency type tasks.</p>
+<p>Here’s how I solved it.</p>
+<p>Define two geohashes to compare:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-l-9 z-d-9">let</span><span> x</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">drt2yyy1cxwy</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">let</span><span> y</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">drt2yywg71qc</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">;</span></span></code></pre>
+<p>Next we want to iterate over each of these string slices (represented as
+<code>&amp;str</code>). Typically we’d use the <code>.iter()</code> or <code>.into_iter()</code> methods to
+iterate over objects but these are slices and not a vector or array.</p>
+<div class="aside">
+<p><code>.into_iter()</code> consumes the object you’re iterating over whereas
+<code>.iter()</code> iterates over it without consuming. The former provides
+“owned” objects at each iteration while the latter provides references”</p>
+</div>
+<p>We iterate through the characters of a slice using <code>.chars()</code>. We’ll
+want to iterate through both of them at the same time. Then, for each
+iteration, we check to see if they’re the same.</p>
+<p>This will instantiate an iterator over each of the strings where each
+element is a <code>char</code></p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span>  x</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span>  y</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span></span></code></pre><div>
+<blockquote>
+<p><strong>Important</strong></p>
+<p>This will not compile, it’s for illustration</p>
+</blockquote>
+</div>
+<p>These iterators will only be able to be iterated over one at a time
+using <code>.map()</code> and the like. We can combine them into one iterator using
+the <code>.zip()</code> method which <em>zips</em> them together into one iterator.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span>x</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">zip</span><span class="z-l-8 z-d-4">(</span><span>y</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">)</span></span></code></pre>
+<p>This is good! Now we have a single iterator to work through. Each
+element in the resultant iterator will be a tuple with the first element
+<code>.0</code> being the first character of <code>x</code> and <code>.1</code> being the first character
+of <code>y</code>.</p>
+<div class="aside">
+<p>Tuple’s look like <code>let z = (x, y);</code> and are accessed by position like
+<code>z.0</code> and <code>z.1</code>.</p>
+</div>
+<p>The approach I took here is to use the <code>.take_while()</code> method which
+takes a closure that returns a <code>bool</code> (<code>true</code> or <code>false</code>). It’ll return
+another iterator that contains only the elements where that statement
+was true.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span>x</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">zip</span><span class="z-l-8 z-d-4">(</span><span>y</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">    .</span><span class="z-l-3 z-l-i z-d-2 z-d-i">take_while</span><span class="z-l-8 z-d-4">(</span><span class="z-l-2 z-d-5">|</span><span>a</span><span class="z-l-2 z-d-5">|</span><span> a</span><span class="z-l-2 z-d-5">.</span><span class="z-l-16 z-d-16">0</span><span class="z-l-2 z-d-5"> ==</span><span> a</span><span class="z-l-2 z-d-5">.</span><span class="z-l-16 z-d-16">1</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">;</span></span></code></pre><div class="aside">
+<p>A closure is like an anonymous function. It’s arguments are defined
+between <code>| |</code> and the evaluated expression is to the right of it.</p>
+</div>
+<p>Here, the closure has the argument <code>|a|</code> which is the tuple from <code>x</code> and
+<code>y</code>. It checks to see if the characters are equal. The resultant
+iterator now only has elements for matching characters. We don’t really
+need to iterate over it, but rather we just need to count how many items
+are in the iterator.</p>
+<p>We can use the <code>.count()</code> method for that. Shouts out to the Rust
+discord for helping me with this one.</p>
+<div class="aside">
+<p>Previously I used a <code>fold()</code> method that looked like
+<code>.fold(0, |acc, _| acc + 1)</code> which worked but was less “elegant”</p>
+</div>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-l-9 z-d-9">let</span><span> res</span><span class="z-l-2 z-d-5"> =</span><span> x</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">zip</span><span class="z-l-8 z-d-4">(</span><span>y</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">    .</span><span class="z-l-3 z-l-i z-d-2 z-d-i">take_while</span><span class="z-l-8 z-d-4">(</span><span class="z-l-2 z-d-5">|</span><span>a</span><span class="z-l-2 z-d-5">|</span><span> a</span><span class="z-l-2 z-d-5">.</span><span class="z-l-16 z-d-16">0</span><span class="z-l-2 z-d-5"> ==</span><span> a</span><span class="z-l-2 z-d-5">.</span><span class="z-l-16 z-d-16">1</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">    .</span><span class="z-l-3 z-l-i z-d-2 z-d-i">count</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">;</span></span></code></pre>
+<p>Let’s wrap this into a function:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-l-9 z-d-9">fn</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-14 z-d-10">x</span><span class="z-l-2 z-d-5">:</span><span class="z-l-2 z-d-5"> &amp;</span><span class="z-l-13 z-l-i z-d-15 z-d-i">str</span><span class="z-l-8 z-d-4">,</span><span class="z-l-14 z-d-10"> y</span><span class="z-l-2 z-d-5">:</span><span class="z-l-2 z-d-5"> &amp;</span><span class="z-l-13 z-l-i z-d-15 z-d-i">str</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5"> -&gt;</span><span class="z-l-9 z-d-9"> usize</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span>  x</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">zip</span><span class="z-l-8 z-d-4">(</span><span>y</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">      .</span><span class="z-l-3 z-l-i z-d-2 z-d-i">take_while</span><span class="z-l-8 z-d-4">(</span><span class="z-l-2 z-d-5">|</span><span>a</span><span class="z-l-2 z-d-5">|</span><span> a</span><span class="z-l-2 z-d-5">.</span><span class="z-l-16 z-d-16">0</span><span class="z-l-2 z-d-5"> ==</span><span> a</span><span class="z-l-2 z-d-5">.</span><span class="z-l-16 z-d-16">1</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">      .</span><span class="z-l-3 z-l-i z-d-2 z-d-i">count</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">}</span></span></code></pre>
+<p>We can make it available in R using
+<a rel="external" href="https://extendr.github.io/rextendr/reference/rust_source.html"><code>rextendr::rust_function()</code></a>.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">rextendr</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">rust_function</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">fn count_seq_chars(x: &amp;str, y: &amp;str) -&gt; usize {</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  x.chars().zip(y.chars())</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">      .take_while(|a| a.0 == a.1)</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">      .count()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">}</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">count_seq_chars</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">drt2yyy1cxwy</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">drt2yywg71qc</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>[1] 6</span></span></code></pre>
+<p>But this isn’t vectorized yet. It only works on two scalars. We can
+improve it by changing the <code>x</code> argument to take a vector of strings
+<code>Vec&lt;String&gt;</code>.</p>
+<div class="aside">
+<p>We have to use <code>Vec&lt;String&gt;</code> instead of <code>Vec&lt;&amp;str&gt;</code> because <code>rextendr</code>
+does not know how to take a vector of string slices.</p>
+</div>
+<p>Essentially, what we do next is take this vector of strings, iterate
+over it, convert the string to a <code>&amp;str</code> then just do what we did before!</p>
+<p>We use <code>.map()</code> to apply an expression over each element of <code>x</code>. The
+closure takes a single argument <code>xi</code> which represents the ith element of
+<code>x</code>. We convert it to a slice, then iterate over it’s characters and the
+rest should be similar in there!</p>
+<p>Lastly, we collect the resultant <code>usize</code> objects into a vector of them
+<code>Vec&lt;usize&gt;</code>.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-l-9 z-d-9">  fn</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref</span><span class="z-l-8 z-d-4">(</span><span class="z-l-14 z-d-10">x</span><span class="z-l-2 z-d-5">:</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> Vec</span><span class="z-l-1 z-d-3">&lt;</span><span class="z-l-13 z-l-i z-d-15 z-d-i">String</span><span class="z-l-1 z-d-3">&gt;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-14 z-d-10"> y</span><span class="z-l-2 z-d-5">:</span><span class="z-l-2 z-d-5"> &amp;</span><span class="z-l-13 z-l-i z-d-15 z-d-i">str</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5"> -&gt;</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> Vec</span><span class="z-l-1 z-d-3">&lt;</span><span class="z-l-9 z-d-9">usize</span><span class="z-l-1 z-d-3">&gt;</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span>    x</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">into_iter</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">        .</span><span class="z-l-3 z-l-i z-d-2 z-d-i">map</span><span class="z-l-8 z-d-4">(</span><span class="z-l-2 z-d-5">|</span><span>xi</span><span class="z-l-2 z-d-5">|</span><span class="z-l-3 z-d-2"> </span></span>
+<span class="giallo-l"><span>            xi</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">as_str</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">zip</span><span class="z-l-8 z-d-4">(</span><span>y</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">chars</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">            .</span><span class="z-l-3 z-l-i z-d-2 z-d-i">take_while</span><span class="z-l-8 z-d-4">(</span><span class="z-l-2 z-d-5">|</span><span>a</span><span class="z-l-2 z-d-5">|</span><span> a</span><span class="z-l-2 z-d-5">.</span><span class="z-l-16 z-d-16">0</span><span class="z-l-2 z-d-5"> ==</span><span> a</span><span class="z-l-2 z-d-5">.</span><span class="z-l-16 z-d-16">1</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">            .</span><span class="z-l-3 z-l-i z-d-2 z-d-i">count</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">        )</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">        .</span><span class="z-l-3 z-l-i z-d-2 z-d-i">collect</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">  }</span></span></code></pre><div class="aside">
+<p>Note that the function definition has <code>-&gt; Vec&lt;usize&gt;</code> this defines what
+the ouput object type will be. Something definitely unfamiliar for
+Rusers!</p>
+</div>
+<p>Again, we can use <code>rextendr</code> to wrap this into a single R function that
+we can use.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">rextendr</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">rust_function</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  fn count_seq_chars_to_ref(x: Vec&lt;String&gt;, y: &amp;str) -&gt; Vec&lt;usize&gt; {</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    x.into_iter()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        .map(|xi| </span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">            xi.as_str().chars().zip(y.chars())</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">            .take_while(|a| a.0 == a.1)</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">            .count()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        )</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        .collect()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  }</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">count_seq_chars_to_ref</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">drt2yyy1cxwy</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">drt2yywg71qc</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>[1] 6</span></span></code></pre>
+<p>Let’s test this and see how it works with a larger dataset of 100,000
+strings. We create a bunch of sample strings that sample a-e and 1-5,
+are sorted, then pasted together. We then can compare them to the
+reference string <code>"abcd123"</code>.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>sample_strings</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> replicate</span><span>(</span><span class="z-l-16 z-d-16">100000</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> paste0</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  paste0</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">sort</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">sample</span><span>(</span><span>letters</span><span>[</span><span class="z-l-16 z-d-16">1</span><span class="z-l-2 z-d-5">:</span><span class="z-l-16 z-d-16">5</span><span>]</span><span class="z-l-2 z-d-5">,</span><span class="z-l-16 z-d-16"> 4</span><span>)</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> collapse</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  paste0</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">sample</span><span>(</span><span class="z-l-16 z-d-16">1</span><span class="z-l-2 z-d-5">:</span><span class="z-l-16 z-d-16">5</span><span class="z-l-2 z-d-5">,</span><span class="z-l-16 z-d-16"> 3</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> collapse</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  collapse</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">head</span><span>(</span><span>sample_strings</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>[1] &quot;acde254&quot; &quot;bcde324&quot; &quot;abce152&quot; &quot;abde231&quot; &quot;abde543&quot; &quot;abcd253&quot;</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">count_seq_chars_to_ref</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">head</span><span>(</span><span>sample_strings</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>[1] 1 0 3 2 2 4</span></span></code></pre>
+<p><a rel="external" href="https://www.pmassicotte.com/">Philippe Massicotte</a> was kind enough to
+provide an R only example in a reply to a tweet of mine. We can compare
+the speed of the two implementations. A pure Rust implementation and an
+R native implementation.</p>
+<blockquote class="twitter-tweet" data-dnt="true"><a href="https://twitter.com/philmassicotte/status/1646191363728240642"></a></blockquote>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+<p>Here we wrap his implementation into a function <code>count_seq_lapply()</code>.
+I’ve modified this implementation to handle the scenario where the first
+element is not true so we don’t get a run length of <code>FALSE</code> elements.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>count_seq_lapply</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> ref</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  res</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> lapply</span><span>(</span><span>x</span><span class="z-l-2 z-d-5">,</span><span> \</span><span>(</span><span>x</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>    a</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> unlist</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">strsplit</span><span>(</span><span>x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span>)</span></span>
+<span class="giallo-l"><span>    x</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> unlist</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">strsplit</span><span>(</span><span>ref</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span>)</span></span>
+<span class="giallo-l"><span>    </span></span>
+<span class="giallo-l"><span>    comparison</span><span class="z-l-2 z-d-5"> &lt;-</span><span> a</span><span class="z-l-2 z-d-5"> ==</span><span> x</span></span>
+<span class="giallo-l"><span>    </span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    if</span><span> (</span><span class="z-l-2 z-d-5">!</span><span>comparison</span><span>[</span><span class="z-l-16 z-d-16">1</span><span>]</span><span>)</span><span class="z-l-9 z-d-9"> return</span><span>(</span><span class="z-l-16 z-d-16">0</span><span>)</span></span>
+<span class="giallo-l"><span>    </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    rle</span><span>(</span><span>comparison</span><span>)</span><span class="z-l-2 z-d-5">$</span><span>lengths</span><span>[</span><span class="z-l-16 z-d-16">1</span><span>]</span></span>
+<span class="giallo-l"><span>  }</span><span>)</span></span>
+<span class="giallo-l"><span>  </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  unlist</span><span>(</span><span>res</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">count_seq_lapply</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">head</span><span>(</span><span>sample_strings</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>[1] 1 0 3 2 2 4</span></span></code></pre>
+<p>As you can see his works just as well and frankly, better. That’s
+because he inherits the NA handling of the base R functions he is using.
+If any NA are introduced into a pure Rust implementation without using
+<a rel="external" href="https://extendr.github.io/extendr/extendr_api/">extendr</a> types and
+proper handling you’ll get a <code>panic!</code> which will cause the R function to
+error.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">bench</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">mark</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  lapply</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_lapply</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  rust</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>  )</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>Warning: Some expressions had a GC in every iteration; so filtering is</span></span>
+<span class="giallo-l"><span>disabled.</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span># A tibble: 2 × 6</span></span>
+<span class="giallo-l"><span>  expression      min   median `itr/sec` mem_alloc `gc/sec`</span></span>
+<span class="giallo-l"><span>  &lt;bch:expr&gt; &lt;bch:tm&gt; &lt;bch:tm&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;</span></span>
+<span class="giallo-l"><span>1 lapply        1.17s    1.17s     0.853    1.57MB     47.8</span></span>
+<span class="giallo-l"><span>2 rust        53.72ms  53.92ms    18.5     781.3KB      0  </span></span></code></pre>
+<p>The R implementation is still super fast. It’s just that Rust is also
+super super fast!</p>
+<hr />
+<h2 id="addendum-chatgpt-rules-apparently">Addendum: ChatGPT rules apparently</h2>
+<p>So I asked Chat GPT to rewrite my above function but using C++ and the
+results are absolutely startling!</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="cpp"><span class="giallo-l"><span class="z-l-13 z-d-15">std</span><span class="z-l-8 z-d-4">::</span><span class="z-l-13 z-l-i z-d-15 z-d-i">vector</span><span class="z-l-8 z-d-4">&lt;</span><span class="z-l-9 z-d-9">size_t</span><span class="z-l-8 z-d-4">&gt;</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref_cpp</span><span class="z-l-8 z-d-4">(</span><span class="z-l-13 z-d-15">std</span><span class="z-l-8 z-d-4">::</span><span class="z-l-13 z-l-i z-d-15 z-d-i">vector</span><span class="z-l-8 z-d-4">&lt;</span><span class="z-l-13 z-d-15">std</span><span class="z-l-8 z-d-4">::</span><span class="z-l-13 z-l-i z-d-15 z-d-i">string</span><span class="z-l-8 z-d-4">&gt;</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> x</span><span class="z-l-8 z-d-4">,</span><span class="z-l-9 z-d-9"> const</span><span class="z-l-13 z-d-15"> std</span><span class="z-l-8 z-d-4">::</span><span class="z-l-13 z-l-i z-d-15 z-d-i">string</span><span class="z-l-2 z-d-5">&amp;</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> y</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">  std</span><span class="z-l-8 z-d-4">::</span><span class="z-l-13 z-l-i z-d-15 z-d-i">vector</span><span class="z-l-8 z-d-4">&lt;</span><span class="z-l-9 z-d-9">size_t</span><span class="z-l-8 z-d-4">&gt;</span><span> result</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">  for</span><span class="z-l-8 z-d-4"> (</span><span class="z-l-9 z-d-9">const</span><span class="z-l-9 z-d-9"> auto</span><span class="z-l-2 z-d-5">&amp;</span><span> xi</span><span class="z-l-8 z-d-4"> :</span><span> x</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    size_t</span><span> count</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-16 z-d-16"> 0</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    auto</span><span> it_x</span><span class="z-l-2 z-d-5"> =</span><span> xi</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">begin</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    auto</span><span> it_y</span><span class="z-l-2 z-d-5"> =</span><span> y</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">begin</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    while</span><span class="z-l-8 z-d-4"> (</span><span>it_x</span><span class="z-l-2 z-d-5"> !=</span><span> xi</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">end</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5"> &amp;&amp;</span><span> it_y</span><span class="z-l-2 z-d-5"> !=</span><span> y</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">end</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5"> &amp;&amp;</span><span class="z-l-2 z-d-5"> *</span><span>it_x</span><span class="z-l-2 z-d-5"> ==</span><span class="z-l-2 z-d-5"> *</span><span>it_y</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">      ++</span><span>count</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">      ++</span><span>it_x</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-2 z-d-5">      ++</span><span>it_y</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">    }</span></span>
+<span class="giallo-l"><span>    result</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">push_back</span><span class="z-l-8 z-d-4">(</span><span>count</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">  }</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">  return</span><span> result</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">}</span></span></code></pre>
+<p>This is the code it wrote after only one prompt. I didn’t correct it. It
+worked right off the rip. I did, however, provide ChatGPT with my above
+rust code.</p>
+<p>Let’s bench mark this.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">Rcpp</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">cppFunction</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">std::vector&lt;size_t&gt; count_seq_chars_to_ref_cpp(std::vector&lt;std::string&gt; x, const std::string&amp; y) {</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  std::vector&lt;size_t&gt; result;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  for (const auto&amp; xi : x) {</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    size_t count = 0;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    auto it_x = xi.begin();</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    auto it_y = y.begin();</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    while (it_x != xi.end() &amp;&amp; it_y != y.end() &amp;&amp; *it_x == *it_y) {</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">      ++count;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">      ++it_x;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">      ++it_y;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    }</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    result.push_back(count);</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  }</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  return result;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">}</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">bench</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">mark</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  GPT_cpp</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref_cpp</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  rust</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># A tibble: 2 × 6</span></span>
+<span class="giallo-l"><span>  expression      min   median `itr/sec` mem_alloc `gc/sec`</span></span>
+<span class="giallo-l"><span>  &lt;bch:expr&gt; &lt;bch:tm&gt; &lt;bch:tm&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;</span></span>
+<span class="giallo-l"><span>1 GPT_cpp      2.48ms   2.66ms     375.      781KB     4.58</span></span>
+<span class="giallo-l"><span>2 rust        53.46ms  53.84ms      18.5     781KB     2.06</span></span></code></pre>
+<p>Absolutely friggin’ bonkers!! If I was better at concurrency and
+threading I’d try to compare that but alas. I’m stopping here :)</p>
+<h2 id="double-addendum">Double addendum….</h2>
+<p>Okay, after consulting the gods in the extendr discord they pointed to a
+number of ways in which this can be improved and made faster.</p>
+<p>First off, <code>rust_function()</code> compiled using the <code>dev</code> profile first.
+This is used for debugging. If we set <code>profile = "release"</code> we compile
+the function for release performance. H/t to
+<a rel="external" href="https://github.com/ilia">@iliak</a>.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">rextendr</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">rust_function</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  fn count_seq_chars_to_ref(x: Vec&lt;String&gt;, y: &amp;str) -&gt; Vec&lt;usize&gt; {</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    x.into_iter()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        .map(|xi| </span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">            xi.as_str().chars().zip(y.chars())</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">            .take_while(|a| a.0 == a.1)</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">            .count()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        )</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        .collect()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  }</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">profile</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">release</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>ℹ build directory: &#39;/private/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T/RtmprOzrsM/file856732f6f8f&#39;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>✔ Writing &#39;/private/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T/RtmprOzrsM/file856732f6f8f/target/extendr_wrappers.R&#39;</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">bench</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">mark</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  GPT_cpp</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref_cpp</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  rust</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># A tibble: 2 × 6</span></span>
+<span class="giallo-l"><span>  expression      min   median `itr/sec` mem_alloc `gc/sec`</span></span>
+<span class="giallo-l"><span>  &lt;bch:expr&gt; &lt;bch:tm&gt; &lt;bch:tm&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;</span></span>
+<span class="giallo-l"><span>1 GPT_cpp      2.49ms    2.7ms     363.      781KB     6.19</span></span>
+<span class="giallo-l"><span>2 rust         8.67ms   9.36ms      98.1     781KB     2.04</span></span></code></pre>
+<p>This brings the run time down a whole lot. The next enhancement pointed
+out is that both <code>Vec&lt;String&gt;</code> and <code>Vec&lt;usize&gt;</code> use copies. Instead, I
+should be using <code>extendr</code> objects <code>Strings</code> and <code>Integers</code>. Here I:</p>
+<ul>
+<li>change the <code>x</code> to <code>Strings</code></li>
+<li>cast usize to i32 using <code>.count() as i32</code> (h/t
+<a rel="external" href="https://github.com/multimeric">@multimeric</a>)</li>
+<li>use <code>collect_robj()</code> instead of <code>collect()</code> so that it turns into an
+<code>Robj</code> (R object)</li>
+</ul>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">rextendr</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">rust_function</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">    fn count_seq_chars_to_ref(x: Strings, y: &amp;str) -&gt; Robj {</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">     x.into_iter()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        .map(|xi| </span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">          xi.as_str().chars().zip(y.chars())</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">            .take_while(|a| a.0 == a.1)</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">            .count() as i32</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        )</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        .collect_robj()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">        </span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  }</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">profile</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">release</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>ℹ build directory: &#39;/private/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T/RtmprOzrsM/file856732f6f8f&#39;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>✔ Writing &#39;/private/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T/RtmprOzrsM/file856732f6f8f/target/extendr_wrappers.R&#39;</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">bench</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">mark</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  GPT_cpp</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref_cpp</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  rust</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># A tibble: 2 × 6</span></span>
+<span class="giallo-l"><span>  expression      min   median `itr/sec` mem_alloc `gc/sec`</span></span>
+<span class="giallo-l"><span>  &lt;bch:expr&gt; &lt;bch:tm&gt; &lt;bch:tm&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;</span></span>
+<span class="giallo-l"><span>1 GPT_cpp      2.49ms   2.69ms      356.     781KB     6.18</span></span>
+<span class="giallo-l"><span>2 rust         1.72ms   1.76ms      563.     391KB     4.49</span></span></code></pre>
+<p>Now rust is faster.</p>
+<p>Further, shout out to <a rel="external" href="https://github.com/CGMossa">@cgmossa</a> for this
+last implementation that shaves off some more time by using <code>Integers</code>
+specifically.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">rextendr</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">rust_function</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  fn count_seq_chars_to_ref(x: Strings, y: &amp;str) -&gt; Integers {</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">      x.iter()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">          .map(|xi| xi.chars().zip(y.chars()).take_while(|a| a.0 == a.1).count())</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">          .map(|x| Rint::from(x as i32))</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">          .collect()</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  }</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">profile</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">release</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>ℹ build directory: &#39;/private/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T/RtmprOzrsM/file856732f6f8f&#39;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>✔ Writing &#39;/private/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T/RtmprOzrsM/file856732f6f8f/target/extendr_wrappers.R&#39;</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">bench</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">mark</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  GPT_cpp</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref_cpp</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  rust</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> count_seq_chars_to_ref</span><span>(</span><span>sample_strings</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">abcd123</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># A tibble: 2 × 6</span></span>
+<span class="giallo-l"><span>  expression      min   median `itr/sec` mem_alloc `gc/sec`</span></span>
+<span class="giallo-l"><span>  &lt;bch:expr&gt; &lt;bch:tm&gt; &lt;bch:tm&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;</span></span>
+<span class="giallo-l"><span>1 GPT_cpp       2.5ms   2.68ms      368.     781KB     6.20</span></span>
+<span class="giallo-l"><span>2 rust         1.75ms   1.79ms      556.     391KB     6.18</span></span></code></pre></div>
+        </article>
+    </div>
+</div>
+</main>
+
+        
+
+        <!-- Basecoat JS for interactive components -->
+        <script
+            src="https://josiah.rs/js/basecoat/basecoat.min.js"
+            defer
+        ></script>
+        <!-- Basecoat sidebar component -->
+        <script
+            src="https://josiah.rs/js/basecoat/sidebar.min.js"
+            defer
+        ></script>
+        <!-- Sidebar toggle for mobile -->
+        <script src="https://josiah.rs/js/sidebar-toggle.js" defer></script>
+        <!-- Custom tabs for panel-tabset -->
+        <script src="https://josiah.rs/js/tabs.js" defer></script>
+        <!-- Search functionality -->
+        <script src="https://josiah.rs/js/search.js" defer></script>
+        <script>
+            (() => {
+                const apply = (dark) => {
+                    document.documentElement.classList.toggle("dark", dark);
+
+                    // Toggle syntax highlighting themes via media attribute
+                    const darkSyntax = document.getElementById("syntax-dark");
+                    const lightSyntax = document.getElementById("syntax-light");
+                    if (darkSyntax && lightSyntax) {
+                        darkSyntax.media = dark ? "all" : "not all";
+                        lightSyntax.media = dark ? "not all" : "all";
+                    }
+
+                    try {
+                        localStorage.setItem(
+                            "themeMode",
+                            dark ? "dark" : "light",
+                        );
+                    } catch (_) {}
+                };
+
+                document.addEventListener("basecoat:theme", (event) => {
+                    const mode = event.detail?.mode;
+                    apply(
+                        mode === "dark"
+                            ? true
+                            : mode === "light"
+                              ? false
+                              : !document.documentElement.classList.contains(
+                                    "dark",
+                                ),
+                    );
+                });
+            })();
+        </script>
+        <!-- KaTeX auto-render -->
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+        ></script>
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });"
+        ></script>
+        
+<script src="https://josiah.rs/js/share-links.js" defer></script>
+
+    </body>
+</html>

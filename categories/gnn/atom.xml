@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - gnn</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/gnn/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2025-11-16T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/gnn/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Graph Neural Nets for Spatial Data Science</title>
+        <published>2025-11-16T00:00:00+00:00</published>
+        <updated>2025-11-16T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/gnn-for-sds/"/>
+        <id>https://josiah.rs/posts/gnn-for-sds/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/gnn-for-sds/">&lt;p&gt;I’ve been saying this for years and I’ll say it again:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;em&gt;Spatial data is just a graph&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;I’ve been diving &lt;em&gt;deep&lt;/em&gt; into &lt;strong&gt;Graph Neural Networks&lt;/strong&gt; (GNN) to
+understand how we can use them for “GeoAI” and spatial machine learning.&lt;/p&gt;
+&lt;p&gt;This post is going to build the intuition for why Graph Neural Networks
+are perfect for spatial data (non-raster).&lt;/p&gt;
+&lt;h2 id=&quot;spatial-weights-matrices-are-graphs&quot;&gt;Spatial Weights Matrices are graphs&lt;/h2&gt;
+&lt;p&gt;A graph is defined as a set &lt;strong&gt;nodes&lt;/strong&gt; connected by &lt;strong&gt;edges&lt;/strong&gt;. Nodes can
+be thought of as “things” or “entities” and then the connections between
+them are the edges. The nodes can be thought of as &lt;strong&gt;rows&lt;/strong&gt; in a
+dataset. Then the edges are an additional “edge list” that informs us of
+connectivity between them.&lt;/p&gt;
+&lt;details class=&quot;code-fold&quot;&gt;
+&lt;summary&gt;Code&lt;/summary&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;igraph&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;set.seed&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;0&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;g&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; sample_gnm&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;6&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 11&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;plot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;g&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/details&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/gnn-for-sds/index_files/figure-commonmark/unnamed-chunk-2-1.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;When we do spatial statistics we need to create the concept of a
+&lt;strong&gt;neighborhood&lt;/strong&gt;. For example with polygons, we typically use
+&lt;strong&gt;contiguity&lt;/strong&gt; to define our neighborhood.&lt;/p&gt;
+&lt;details class=&quot;code-fold&quot;&gt;
+&lt;summary&gt;Code&lt;/summary&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;sf&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;data&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;guerry&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; package&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;sfdep&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;plot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;guerry&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;geometry&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/details&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/gnn-for-sds/index_files/figure-commonmark/unnamed-chunk-3-1.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;If we identify &lt;em&gt;neighborhoods&lt;/em&gt; based on contiguity we then identify our
+neighbors based on that which we use to create a &lt;strong&gt;spatial weights
+matrix&lt;/strong&gt;.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;spdep&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; poly2nb&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;guerry&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;lw&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; nb2listw&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;lw&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Characteristics of weights list object:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Neighbour list object:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Number of regions: 85 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Number of nonzero links: 420 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Percentage nonzero weights: 5.813149 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Average number of links: 4.941176 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Weights style: W &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Weights constants summary:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;   n   nn S0      S1       S2&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;W 85 7225 85 37.2761 347.6683&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;div class=&quot;aside&quot;&gt;
+&lt;p&gt;The &lt;code&gt;listw&lt;/code&gt; object from spdep is the representation of the spatial
+weights matrix.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;The spatial weights matrix is a &lt;strong&gt;sparse matrix&lt;/strong&gt;. For every location in
+our data set there is a row and a column—&lt;code&gt;n x n&lt;/code&gt; matrix. A non-zero
+value in a row indicates a neighbor. The connections between locations
+(or the &lt;strong&gt;spatial weights matrix&lt;/strong&gt; (SWM)) can be viewed as a network.&lt;/p&gt;
+&lt;details class=&quot;code-fold&quot;&gt;
+&lt;summary&gt;Code&lt;/summary&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;plot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; guerry&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;geometry&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/details&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/gnn-for-sds/index_files/figure-commonmark/unnamed-chunk-5-1.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;As you can see a spatial weight matrix &lt;strong&gt;is a graph&lt;/strong&gt;!&lt;/p&gt;
+&lt;div class=&quot;aside&quot;&gt;
+&lt;p&gt;To be exceptionally pedantic (as this whole post is) a SWM is a graph
+&lt;em&gt;G&lt;/em&gt; = (&lt;em&gt;V&lt;/em&gt;, &lt;em&gt;E&lt;/em&gt;) where each node, &lt;em&gt;v&lt;/em&gt;&lt;sub&gt;&lt;em&gt;i&lt;/em&gt;&lt;/sub&gt;, is a location in a
+set of nodes (&lt;em&gt;i&lt;/em&gt; = 1, ..., &lt;em&gt;n&lt;/em&gt;). The edges in the graph
+&lt;em&gt;e&lt;/em&gt;&lt;sub&gt;&lt;em&gt;i**j&lt;/em&gt;&lt;/sub&gt; = (&lt;em&gt;v&lt;/em&gt;&lt;sub&gt;&lt;em&gt;i&lt;/em&gt;&lt;/sub&gt;, &lt;em&gt;v&lt;/em&gt;&lt;sub&gt;&lt;em&gt;j&lt;/em&gt;&lt;/sub&gt;, &lt;em&gt;w&lt;/em&gt;&lt;sub&gt;&lt;em&gt;i**j&lt;/em&gt;&lt;/sub&gt;)
+are the spatial weights between neighbors.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Okay, moving on.&lt;/p&gt;
+&lt;h2 id=&quot;spatial-lags-and-message-passing&quot;&gt;Spatial Lags and Message Passing&lt;/h2&gt;
+&lt;p&gt;The crux of spatial econometrics is the spatial lag. For all intents and
+purposes, the spatial lag is “just” an average of a variable &lt;em&gt;X&lt;/em&gt; over a
+neighborhood.&lt;/p&gt;
+&lt;div class=&quot;alert-note&quot;&gt;
+&lt;p&gt;See my &lt;a rel=&quot;external&quot; href=&quot;https://www.youtube.com/watch?v=abrQBSdTk7E&quot;&gt;YouTube video&lt;/a&gt; on
+this in more depth.&lt;/p&gt;
+&lt;/div&gt;
+&lt;details class=&quot;code-fold&quot;&gt;
+&lt;summary&gt;Code&lt;/summary&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;dplyr&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;sfdep&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;ggplot2&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;patchwork&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;df&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span&gt; guerry_nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  mutate&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;crime_lag&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; st_lag&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;crime_pers&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; wt&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;obs&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; ggplot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;df&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  geom_sf&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;aes&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;fill&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span&gt; crime_pers&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  scale_fill_viridis_c&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  theme_void&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  theme&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;legend.position&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;none&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  labs&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;title&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;Observed&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;lagged&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; ggplot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;df&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  geom_sf&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;aes&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;fill&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span&gt; crime_lag&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  scale_fill_viridis_c&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  theme_void&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  theme&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;legend.position&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;none&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  labs&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;title&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;Spatial Lag&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;obs&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&lt;/span&gt;&lt;span&gt; lagged&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/details&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/gnn-for-sds/index_files/figure-commonmark/unnamed-chunk-6-1.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;div class=&quot;alert-important&quot;&gt;
+&lt;h2 id=&quot;point-down-don-t-miss-this&quot;&gt;👇🏽 Don’t miss this&lt;/h2&gt;
+&lt;p&gt;👉🏼 The spatial lag is a way to &lt;strong&gt;aggregate information&lt;/strong&gt; about a
+location’s neighborhood. 👈🏼&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;GNNs are based on the concept of &lt;strong&gt;message passing&lt;/strong&gt;. Message passing is
+how we propagate information from a node’s neighbors (edge connections)
+to the node itself.&lt;/p&gt;
+&lt;details class=&quot;code-fold&quot;&gt;
+&lt;summary&gt;Code&lt;/summary&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# Create a simple 4-node network: central node with 3 neighbors&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;edges&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; matrix&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;c&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;  2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;  # node 2 -&amp;gt; central node&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;  3&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;  # node 3 -&amp;gt; central node&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;  4&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;   # node 4 -&amp;gt; central node&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; ncol&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; byrow&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; TRUE&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;g&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; graph_from_edgelist&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;edges&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; directed&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; TRUE&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# Assign values to each node&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;node_values&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; c&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;0.2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 0.8&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 0.5&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 0.9&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# Create layout: central node in middle, others in circle&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;layout&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; matrix&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;c&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;  0&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 0&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;           # central node&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;  -&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;          # node 2&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;  -&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;         # node 3&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;  1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 0&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;            # node 4&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; ncol&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; byrow&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; TRUE&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# Plot&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;plot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;g&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  vertex.size&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 30&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  vertex.color&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; rgb&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;node_values&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 0&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; -&lt;/span&gt;&lt;span&gt; node_values&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  vertex.label&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; paste0&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;x&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;4&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  vertex.label.cex&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1.2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  vertex.label.font&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  vertex.label.color&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;white&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  edge.width&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  edge.arrow.size&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  edge.color&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;gray50&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  layout&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span&gt; layout&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/details&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/gnn-for-sds/index_files/figure-commonmark/unnamed-chunk-7-1.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;In this graph, we have nodes x1 through x4. The nodes x2, x3, and x4 are
+“passing” their message to the focal node. These node values have to be
+summarized in some way. This is typically called an &lt;strong&gt;aggregation
+function&lt;/strong&gt;. The most common one? The average!&lt;/p&gt;
+&lt;h3 id=&quot;the-takeaway&quot;&gt;The takeaway&lt;/h3&gt;
+&lt;p&gt;The spatial lag operator &lt;strong&gt;is message passing&lt;/strong&gt;! This means that most of
+our spatial econometric models—spatial lag and spatial error models and
+many others are actually utilizing graph message passing in some way.&lt;/p&gt;
+&lt;h2 id=&quot;graph-convolution-networks&quot;&gt;Graph Convolution Networks&lt;/h2&gt;
+&lt;p&gt;The most common type of GNN is the &lt;strong&gt;Graph Convolution Network&lt;/strong&gt; (GCN).&lt;/p&gt;
+&lt;div class=&quot;aside&quot;&gt;
+&lt;p&gt;The term “Convolution” is often used for deep learning models that
+perform image detection—typically a &lt;strong&gt;Convolution Neural Network&lt;/strong&gt;.
+These apply a “filter” over each pixel in an image and typically take
+the weighted sum (or average) of the neighboring pixels to summarize
+nearby pixels.&lt;/p&gt;
+&lt;p&gt;This is literally the same thing! Except pixels have a fixed grid
+whereas we’re generalizing message passing and spatial lags to &lt;em&gt;any&lt;/em&gt;
+network with a node and neighbors.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;The GCN is defined from a famous paper &lt;a rel=&quot;external&quot; href=&quot;https://arxiv.org/abs/1609.02907&quot;&gt;Semi-Supervised Classification
+with Graph Convolutional Networks&lt;/a&gt; as:&lt;/p&gt;
+&lt;p&gt;$$
+\mathbf{H}^{(k)} = \sigma\left(\tilde{\mathbf{A}}\mathbf{H}^{(k-1)}\mathbf{W}^{(k)}\right)
+$$&lt;/p&gt;
+&lt;p&gt;The single layer version of this can be written as:&lt;/p&gt;
+&lt;p&gt;$$
+\mathbf{H} = \sigma\left(\tilde{\mathbf{A}} \mathbf{X} \mathbf{W}\right)
+$$&lt;/p&gt;
+&lt;p&gt;This is actually a lot less scary once you think of everything as a
+spatial lag and locations on a map. Let’s start with &lt;em&gt;Ã&lt;/em&gt;.&lt;/p&gt;
+&lt;h3 id=&quot;the-adjacency-matrix&quot;&gt;The adjacency matrix&lt;/h3&gt;
+&lt;p&gt;$$
+\tilde{\mathbf{A}} = (\mathbf{D} + \mathbf{I})^{-\frac{1}{2}}(\mathbf{I} + \mathbf{A})(\mathbf{D} + \mathbf{I})^{-\frac{1}{2}}
+$$&lt;/p&gt;
+&lt;p&gt;This equation is saying that we have an adjacency matrix &lt;em&gt;A&lt;/em&gt; which is
+“normalized” (scaled by) the &lt;strong&gt;degree matrix&lt;/strong&gt; &lt;em&gt;D&lt;/em&gt;. The degree matrix
+counts the number of neighbors per location.&lt;/p&gt;
+&lt;p&gt;The matrix D is equivalent to &lt;code&gt;spdep::card(nb)&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The biggest difference here between spatial econometrics and the GCN is
+that the adjacency matrix &lt;em&gt;A&lt;/em&gt; must have “self-loops.” The &lt;em&gt;I&lt;/em&gt; + &lt;em&gt;A&lt;/em&gt; is
+equivalent to &lt;code&gt;spdep::include.self()&lt;/code&gt;. This ensures that the
+neighborhood includes the observed location.&lt;/p&gt;
+&lt;div class=&quot;aside&quot;&gt;
+&lt;p&gt;&lt;em&gt;I&lt;/em&gt; is called the “identity matrix.” It’s literally just the diagonal of
+a matrix set to 1.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;The point of this matrix is to ensure that when we multiply values
+together the scale is roughly maintained and that the contribution from
+neighbors &lt;strong&gt;and&lt;/strong&gt; the focal node (location) are roughly balanced.&lt;/p&gt;
+&lt;h3 id=&quot;the-weights-matrix-w&quot;&gt;The weights matrix &lt;em&gt;W&lt;/em&gt;&lt;/h3&gt;
+&lt;p&gt;The strength of neural networks is their ability to learn
+representations of our variables—typically using a higher dimension
+representation. For example, taking 3 variables and mapping them onto,
+say, 3 “hidden” dimension would create a total of 9 values of &lt;em&gt;W&lt;/em&gt; that
+would be learned on. These embeddings can capture more patterns than
+might be possible from the values themselves.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/gnn-for-sds/images/paste-3.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;div class=&quot;alert-note&quot;&gt;
+&lt;p&gt;The rows of &lt;em&gt;W&lt;/em&gt; correspond to the input variables. The columns indicate
+the “hidden dimensions.” Multiplying by the &lt;em&gt;W&lt;/em&gt; creates “node
+embeddings.” The more hidden dimensions the more embedding variables
+there are.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;The matrix &lt;em&gt;W&lt;/em&gt; is &lt;strong&gt;learnable&lt;/strong&gt; which means that the network adjusts the
+values to best predict the target variable &lt;em&gt;Y&lt;/em&gt;. The &lt;em&gt;W&lt;/em&gt; is akin to the
+&lt;em&gt;β&lt;/em&gt; coefficients of a regression model.&lt;/p&gt;
+&lt;h2 id=&quot;single-layer-gcn-is-just-regression&quot;&gt;Single layer GCN is just regression&lt;/h2&gt;
+&lt;p&gt;In a regression we have a &lt;em&gt;β&lt;/em&gt; for each variable in our model. If we have
+3 variables in our &lt;em&gt;X&lt;/em&gt; matrix (the predictor variables) and we specify
+that our single layer model only have 1 hidden dimension then the &lt;em&gt;W&lt;/em&gt;
+only has 3 values—one per variable. This is essentially a learned
+version of the &lt;em&gt;β&lt;/em&gt;!&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/gnn-for-sds/images/paste-4.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;In this example we only have 1 hidden dimension which means we only have
+1 weight per variable—akin to the actual &lt;em&gt;β&lt;/em&gt; of a linear regression.
+Now, this is actually ignoring the message passing aspect of this. To be
+a GCN we need to calculate the spatial lag of each X before we multiply
+by the learned weights. The actual GCN looks like&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/gnn-for-sds/images/paste-5.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;For the spatial econometricians in the house—this might look like a
+spatially lagged X model without the original X matrix.&lt;/p&gt;
+&lt;div class=&quot;aside&quot;&gt;
+&lt;p&gt;See &lt;a rel=&quot;external&quot; href=&quot;https://r-spatial.org/book/17-Econometrics.html&quot;&gt;Spatial Data Science ch 17 on econometric
+models&lt;/a&gt; for a fairly
+terse discussion on these models by Bivand and Pebesma.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Let’s first create a spatially lagged X model by hand:&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# Create neighborhood structure with self-loops&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; include.self&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;guerry_nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;lw&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt; spdep&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;nb2listw&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; style&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;W&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# Prepare feature matrix&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;x&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span&gt; guerry&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;  sf&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;st_drop_geometry&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  select&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;commerce&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; crime_pers&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; donations&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  scale&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# calculate spatial lags for each variable&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;sp_lags&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; lag.listw&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;lw&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; x&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# define y variable&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;y&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span&gt; guerry&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;instruction&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# fit slx model&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;slx_mod&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; lm&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;y&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; ~&lt;/span&gt;&lt;span&gt; sp_lags&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;summary&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;slx_mod&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Call:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;lm(formula = y ~ sp_lags)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Residuals:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;   Min     1Q Median     3Q    Max &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;-45.22 -11.60   0.38  11.55  35.09 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Coefficients:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;            Estimate Std. Error t value Pr(&amp;gt;|t|)    &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;(Intercept) 43.64726    1.93599  22.545  &amp;lt; 2e-16 ***&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;sp_lags1    24.27125    2.92102   8.309 1.84e-12 ***&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;sp_lags2    -1.06314    3.23981  -0.328    0.744    &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;sp_lags3     0.09644    3.84151   0.025    0.980    &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;---&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Signif. codes:  0 &amp;#39;***&amp;#39; 0.001 &amp;#39;**&amp;#39; 0.01 &amp;#39;*&amp;#39; 0.05 &amp;#39;.&amp;#39; 0.1 &amp;#39; &amp;#39; 1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Residual standard error: 17.75 on 81 degrees of freedom&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Multiple R-squared:  0.5086,    Adjusted R-squared:  0.4904 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;F-statistic: 27.95 on 3 and 81 DF,  p-value: 1.663e-12&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;If we treat the regression coefficients as our &lt;em&gt;W&lt;/em&gt; matrix in a GCN layer
+we can get the &lt;em&gt;exact&lt;/em&gt; same values from a GCN layer!&lt;/p&gt;
+&lt;p&gt;Here we’re using my
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/josiahparry/torchgnn&quot;&gt;&lt;code&gt;{torchgnn}&lt;/code&gt;&lt;/a&gt; package to
+create a &lt;code&gt;layer_gcn()&lt;/code&gt;.&lt;/p&gt;
+&lt;div class=&quot;aside&quot;&gt;
+&lt;p&gt;&lt;code&gt;{torchgnn}&lt;/code&gt; is not yet on CRAN. You can install it with
+&lt;code&gt;pak::pak(&quot;josiahparry/torchgnn&quot;)&lt;/code&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;torch&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;torchgnn&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# Create sparse adjacency matrix for GCN&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;adj&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; adj_from_edgelist&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  rep.int&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;seq_along&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; lengths&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  unlist&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  unlist&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;lw&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;weights&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;  # already handled by spdep&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  symmetric&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; FALSE&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;coalesce&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# convert X to a tensor for torch&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;X&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; torch_tensor&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;x&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# don&amp;#39;t modify the adjacency matrix&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;layer&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; layer_gcn&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; normalize&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; FALSE&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# set the weights to the same as a the regression&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;with_no_grad&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  layer&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;weight&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;copy_&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;torch_tensor&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;matrix&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;coef&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;slx_mod&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; nrow&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 3&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# set the bias to the intercept&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;with_no_grad&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  layer&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;bias&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;copy_&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;torch_tensor&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;coef&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;slx_mod&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;In the above code check we created a single GCN layer and manually set
+the bias (equivalent to an intercept term) and the weights. Typically
+these would be learned by a training loop. But for the sake of
+education, we’re setting them to be the equivalent to our linear
+regression.&lt;/p&gt;
+&lt;p&gt;Next we apply the layer to the &lt;em&gt;X&lt;/em&gt; and &lt;em&gt;A&lt;/em&gt; matrices to get our &lt;em&gt;Ŷ&lt;/em&gt;
+predictions.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;tibble&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;tibble&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  gcn_preds&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; as.numeric&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;layer&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;X&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; adj&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  slx_preds&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; unname&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;slx_mod&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;fitted.values&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# A tibble: 85 × 2&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;   gcn_preds slx_preds&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;       &amp;lt;dbl&amp;gt;     &amp;lt;dbl&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 1     47.9      47.9 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 2     18.1      18.1 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 3     64.9      64.9 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 4     46.5      46.5 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 5     52.0      52.0 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 6     49.4      49.4 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 7      6.78      6.78&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 8     45.5      45.5 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 9     10.9      10.9 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;10     44.1      44.1 &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# ℹ 75 more rows&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;fuller-gcn-models&quot;&gt;Fuller GCN models&lt;/h2&gt;
+&lt;p&gt;In the above we showed that the GCN layer is literally just a fancy
+regression model using the spatial lags of our input variables. However,
+we assumed that there was not any &lt;a rel=&quot;external&quot; href=&quot;https://en.wikipedia.org/wiki/Activation_function&quot;&gt;activation
+function&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;For fuller examples we can fit a GCN with multiple hidden layers as well
+as an additional activation or loss functions. These GCN models can
+generalize well to classification or regression.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - decision trees</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/tags/decision-trees/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2018-12-01T00:00:00+00:00</updated>
+    <id>https://josiah.rs/tags/decision-trees/atom.xml</id>
+    <entry xml:lang="en">
+        <title>xgboost feature importance</title>
+        <published>2018-12-01T00:00:00+00:00</published>
+        <updated>2018-12-01T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/xgb-feature-importance/"/>
+        <id>https://josiah.rs/posts/xgb-feature-importance/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/xgb-feature-importance/">&lt;p&gt;This post will go over extracting feature (variable) importance and creating a function for creating a ggplot object for it. I will draw on the simplicity of Chris Albon&#39;s post. For steps to do the following in Python, I recommend his &lt;a rel=&quot;external&quot; href=&quot;https://chrisalbon.com/machine_learning/trees_and_forests/feature_importance/&quot;&gt;post&lt;/a&gt;.&lt;/p&gt;
+&lt;img alt=&quot;Feature Importance by Chris Albon&quot; src=&quot;https://chrisalbon.com/images/machine_learning_flashcards/Feature_Importance_print.png&quot;/&gt;
+&lt;p&gt;If you&#39;ve ever created a decision tree, you&#39;ve probably looked at measures of feature importance. In the above flashcard, impurity refers to how many times a feature was use and lead to a misclassification. Here, we&#39;re looking at the importance of a feature, so how much it helped in the classification or prediction of an outcome.&lt;/p&gt;
+&lt;p&gt;This example will draw on the build in data &lt;code&gt;Sonar&lt;/code&gt; from the &lt;code&gt;mlbench&lt;/code&gt; package.&lt;/p&gt;
+&lt;h3 id=&quot;prepping-the-environment&quot;&gt;Prepping the Environment&lt;/h3&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/library.html&#39;&gt;library&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;&lt;a href=&#39;https://github.com/topepo/caret/&#39;&gt;caret&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/library.html&#39;&gt;library&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;&lt;a href=&#39;https://github.com/dmlc/xgboost&#39;&gt;xgboost&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/library.html&#39;&gt;library&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;&lt;a href=&#39;https://tidyverse.tidyverse.org&#39;&gt;tidyverse&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;h3 id=&quot;loading-the-data&quot;&gt;Loading the data&lt;/h3&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/utils/data.html&#39;&gt;data&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;Sonar&quot;&lt;/span&gt;, package &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;mlbench&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;h3 id=&quot;train-the-decision-tree&quot;&gt;Train the decision tree&lt;/h3&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;xgb_fit&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/pkg/caret/man/train.html&#39;&gt;train&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;Class&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;~&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;.&lt;/span&gt;,
+                 data &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;Sonar&lt;/span&gt;,
+                 method &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;xgbLinear&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;xgb_fit&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; eXtreme Gradient Boosting &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; 208 samples&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  60 predictor&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   2 classes: &#39;M&#39;, &#39;R&#39; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; No pre-processing&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; Resampling: Bootstrapped (25 reps) &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; Summary of sample sizes: 208, 208, 208, 208, 208, 208, ... &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; Resampling results across tuning parameters:&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   lambda  alpha  nrounds  Accuracy   Kappa    &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   0e+00   0e+00   50      0.7954411  0.5856736&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   0e+00   0e+00  100      0.7955067  0.5859968&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   0e+00   0e+00  150      0.7955067  0.5859968&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   0e+00   1e-04   50      0.7931161  0.5807902&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   0e+00   1e-04  100      0.7896880  0.5736899&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   0e+00   1e-04  150      0.7896880  0.5736899&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   0e+00   1e-01   50      0.7974045  0.5899654&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   0e+00   1e-01  100      0.8007978  0.5965433&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   0e+00   1e-01  150      0.8018652  0.5987027&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-04   0e+00   50      0.7936100  0.5817500&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-04   0e+00  100      0.7902008  0.5746993&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-04   0e+00  150      0.7902008  0.5746993&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-04   1e-04   50      0.7916874  0.5777943&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-04   1e-04  100      0.7883283  0.5708511&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-04   1e-04  150      0.7883283  0.5708511&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-04   1e-01   50      0.7974045  0.5899654&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-04   1e-01  100      0.8007978  0.5965433&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-04   1e-01  150      0.8018652  0.5987027&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-01   0e+00   50      0.7937810  0.5824365&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-01   0e+00  100      0.7958099  0.5863334&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-01   0e+00  150      0.7958099  0.5863334&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-01   1e-04   50      0.7953707  0.5854209&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-01   1e-04  100      0.7963228  0.5873658&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-01   1e-04  150      0.7963228  0.5873658&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-01   1e-01   50      0.7987849  0.5923712&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-01   1e-01  100      0.8034709  0.6018293&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   1e-01   1e-01  150      0.8049729  0.6047501&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; Tuning parameter &#39;eta&#39; was held constant at a value of 0.3&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; Accuracy was used to select the optimal model using the largest value.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; The final values used for the model were nrounds = 150, lambda = 0.1, alpha = 0.1&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  and eta = 0.3.&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;h3 id=&quot;extract-feature-importance&quot;&gt;Extract feature importance&lt;/h3&gt;
+&lt;p&gt;Since we are using the &lt;code&gt;caret&lt;/code&gt; package we can use the built in function to extract feature importance, or the function from the &lt;code&gt;xgboost&lt;/code&gt; package. We will do both.&lt;/p&gt;
+&lt;h4 id=&quot;caret-feature-importance&quot;&gt;&lt;code&gt;caret&lt;/code&gt; feature importance&lt;/h4&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;caret_imp&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/pkg/caret/man/varImp.html&#39;&gt;varImp&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;xgb_fit&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; Warning in value[[3L]](cond): The model had been generated by XGBoost version 1.0.0 or earlier and was loaded from a RDS file. We strongly ADVISE AGAINST using saveRDS() function, to ensure that your model can be read in current and upcoming XGBoost releases. Please use xgb.save() instead to preserve models for the long term. For more details and explanation, see https://xgboost.readthedocs.io/en/latest/tutorials/saving_model.html&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [16:44:09] WARNING: amalgamation/../src/learner.cc:940: Loading model from XGBoost &amp;lt; 1.0.0, consider saving it again for improved compatibility&lt;/span&gt;
+&lt;span class=&#39;nv&#39;&gt;caret_imp&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; xgbLinear variable importance&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   only 20 most important variables shown (out of 60)&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;     Overall&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V11 100.000&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V45  26.941&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V16  24.354&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V21  21.665&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V51  18.798&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V4   18.140&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V48  14.366&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V9   12.607&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V31  12.489&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V27  12.347&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V15  11.269&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V34   9.125&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V37   8.805&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V20   8.792&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V52   8.114&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V28   7.162&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V32   5.897&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V55   4.584&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V17   4.490&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; V49   4.129&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;h4 id=&quot;xgboost-feature-importance&quot;&gt;&lt;code&gt;xgboost&lt;/code&gt; feature importance&lt;/h4&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;xgb_imp&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/pkg/xgboost/man/xgb.importance.html&#39;&gt;xgb.importance&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;feature_names &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;xgb_fit&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;$&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;finalModel&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;$&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;feature_names&lt;/span&gt;,
+               model &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;xgb_fit&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;$&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;finalModel&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/utils/head.html&#39;&gt;head&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;xgb_imp&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;    Feature       Gain      Cover  Frequency&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; 1:     V11 0.25619825 0.12851518 0.03283582&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; 2:     V45 0.06902206 0.04458378 0.03582090&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; 3:     V16 0.06239349 0.04163116 0.01492537&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; 4:     V21 0.05550596 0.03471532 0.02686567&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; 5:     V51 0.04816044 0.04527491 0.05373134&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; 6:      V4 0.04647539 0.03484924 0.03880597&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;h3 id=&quot;plotting-feature-importance&quot;&gt;Plotting feature importance&lt;/h3&gt;
+&lt;h4 id=&quot;caret&quot;&gt;caret&lt;/h4&gt;
+&lt;p&gt;You have a few options when it comes to plotting feature importance. You can call plot on the saved object from caret as follows:&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://r-spatial.github.io/sf/reference/plot.html&#39;&gt;plot&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;caret_imp&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;img src=&quot;figs/unnamed-chunk-8-1.png&quot; width=&quot;700px&quot; style=&quot;display: block; margin: auto;&quot; /&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/ggplot.html&#39;&gt;ggplot&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;caret_imp&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;+&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/ggtheme.html&#39;&gt;theme_minimal&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;img src=&quot;figs/unnamed-chunk-9-1.png&quot; width=&quot;700px&quot; style=&quot;display: block; margin: auto;&quot; /&gt;
+&lt;/div&gt;
+&lt;h4 id=&quot;xgboost&quot;&gt;&lt;code&gt;xgboost&lt;/code&gt;&lt;/h4&gt;
+&lt;p&gt;You can use the plot functionality from &lt;code&gt;xgboost&lt;/code&gt;&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/pkg/xgboost/man/xgb.plot.importance.html&#39;&gt;xgb.plot.importance&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;xgb_imp&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;img src=&quot;figs/unnamed-chunk-10-1.png&quot; width=&quot;700px&quot; style=&quot;display: block; margin: auto;&quot; /&gt;
+&lt;/div&gt;
+&lt;p&gt;Or use their ggplot feature&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/pkg/xgboost/man/xgb.plot.importance.html&#39;&gt;xgb.ggplot.importance&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;xgb_imp&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+</content>
+        
+    </entry>
+</feed>

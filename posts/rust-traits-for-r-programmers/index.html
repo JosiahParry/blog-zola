@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            Rust traits for R users | Josiah Parry
+        </title>
+
+        <!-- Tailwind + Basecoat CSS -->
+        <link rel="stylesheet" href="https://josiah.rs/css/style.css" />
+
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap" rel="stylesheet">
+
+        <!-- Determine theme before loading syntax highlighting -->
+        <script>
+            (() => {
+                const stored = localStorage.getItem("themeMode");
+                // Use stored preference if exists, otherwise always default to dark
+                const isDark = stored ? stored === "dark" : true;
+
+                if (isDark) {
+                    document.documentElement.classList.add("dark");
+                }
+            })();
+        </script>
+
+        <!-- Syntax highlighting themes -->
+        <link rel="stylesheet" href="https://josiah.rs/giallo-dark.css" id="syntax-dark" />
+        <link rel="stylesheet" href="https://josiah.rs/giallo-light.css" id="syntax-light" />
+
+        <!-- KaTeX for math rendering -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+        />
+
+        <!-- PostHog analytics -->
+        <script>
+            !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init ir nr qi rr ar Ze er capture calculateEventProperties dr register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty cr hr createPersonProfile setInternalOrTestUser pr Xe gr opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing lr debug At vr getPageViewId captureTraceFeedback captureTraceMetric Je".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+            posthog.init('phc_6GJw8ydX1jrmG8VxPr3b2Ff41O3zzUNmpFS1NcQ0d3x', {
+                api_host: 'https://us.i.posthog.com',
+                defaults: '2026-01-30',
+                person_profiles: 'identified_only',
+            })
+        </script>
+
+        
+    </head>
+    <body class="min-h-screen bg-background text-foreground">
+        <main>
+
+
+
+
+<button
+    data-drawer-target="default-sidebar"
+    data-drawer-toggle="default-sidebar"
+    aria-controls="default-sidebar"
+    type="button"
+    class="m-3 inline-flex size-9 items-center justify-center border border-border bg-background text-foreground sm:hidden"
+>
+    <span class="sr-only">Open sidebar</span>
+    <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
+    </svg>
+</button>
+
+<aside
+    id="default-sidebar"
+    class="fixed top-0 left-0 z-40 h-full w-64 -translate-x-full transition-transform sm:translate-x-0"
+    aria-label="Sidebar"
+>
+    <div class="flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-background text-sidebar-foreground">
+        <div class="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-5">
+            <a href="https://josiah.rs" class="font-mono text-base font-semibold">
+                Josiah Parry
+            </a>
+            <button
+                type="button"
+                aria-label="Toggle dark mode"
+                onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))"
+                class="flex size-8 items-center justify-center border border-sidebar-border text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+            >
+                <svg class="hidden size-4 dark:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2" />
+                    <path d="M12 20v2" />
+                    <path d="m4.93 4.93 1.41 1.41" />
+                    <path d="m17.66 17.66 1.41 1.41" />
+                    <path d="M2 12h2" />
+                    <path d="M20 12h2" />
+                    <path d="m6.34 17.66-1.41 1.41" />
+                    <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+                <svg class="block size-4 dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="relative border-b border-sidebar-border p-3">
+            <div class="relative m-1">
+                <svg class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                    type="search"
+                    placeholder="Search posts"
+                    class="input w-full bg-transparent pr-12 pl-9 text-sm"
+                    id="search-input"
+                />
+                <kbd class="pointer-events-none absolute top-1/2 right-2 flex h-5 -translate-y-1/2 items-center gap-1 border border-sidebar-border bg-muted px-1.5 font-mono text-[10px] leading-none text-muted-foreground"><span>⌘</span><span>K</span></kbd>
+                <div
+                    id="search-results"
+                    class="absolute top-full left-0 z-50 mt-1 hidden max-h-96 w-96 overflow-y-auto border border-border bg-background p-2 shadow-lg"
+                ></div>
+            </div>
+
+            <nav class="mt-3">
+                <ul class="flex flex-col gap-0.5">
+                    <li>
+                        <a href="https://josiah.rs" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                                <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            </svg>
+                            Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/about/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="5" />
+                                <path d="M20 21a8 8 0 0 0-16 0" />
+                            </svg>
+                            About
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/posts/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 bg-sidebar-primary font-medium text-sidebar-primary-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+                                <path d="M18 14h-8" />
+                                <path d="M15 18h-5" />
+                                <path d="M10 6h8v4h-8V6Z" />
+                            </svg>
+                            Posts
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="border-b border-sidebar-border p-3">
+            <h2 class="px-3 pt-1 pb-2 text-xs text-muted-foreground">Socials</h2>
+            <ul class="flex flex-col gap-0.5">
+                <li>
+                    <a href="https://www.youtube.com/@josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <polygon points="160 128 112 96 112 160 160 128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M24,128c0,29.910,3.07,47.45,5.41,56.47A16,16,0,0,0,39,195.42C72.52,208.35,128,208,128,208s55.48.35,89-12.58a16,16,0,0,0,9.630-10.95c2.34-9,5.410-26.560,5.410-56.470s-3.070-47.450-5.410-56.470a16,16,0,0,0-9.630-11C183.48,47.65,128,48,128,48s-55.48-.35-89,12.58a16,16,0,0,0-9.630,11C27.07,80.54,24,98.09,24,128Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        YouTube
+                    </a>
+                </li>
+                <li>
+                    <a href="https://www.linkedin.com/in/josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <circle cx="88" cy="84" r="12" fill="currentColor" />
+                        </svg>
+                        LinkedIn
+                    </a>
+                </li>
+                <li>
+                    <a href="http://github.com/josiahparry/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M119.83,56A52,52,0,0,0,76,32a51.92,51.92,0,0,0-3.49,44.7A49.28,49.28,0,0,0,64,104v8a48,48,0,0,0,48,48h48a48,48,0,0,0,48-48v-8a49.28,49.28,0,0,0-8.51-27.3A51.92,51.92,0,0,0,196,32a52,52,0,0,0-43.83,24Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,232V192a32,32,0,0,1,32-32h0a32,32,0,0,1,32,32v40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,208H72a32,32,0,0,1-32-32A32,32,0,0,0,8,144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        GitHub
+                    </a>
+                </li>
+                <li>
+                    <a href="https://fosstodon.org/@josi" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M160,224H72a32,32,0,0,1-32-32V72A32,32,0,0,1,72,40H184a32,32,0,0,1,32,32v72a32,32,0,0,1-32,32H40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M128,136V104a24,24,0,0,0-48,0v32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M176,136V104a24,24,0,0,0-48,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        Mastodon
+                    </a>
+                </li>
+                <li>
+                    <a href="https://bsky.app/profile/josiahparry.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.290 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.040-2.653 2.561-4.504 2.246 3.236.551 4.060 2.375 2.281 4.200-3.376 3.464-4.852-.870-5.230-1.980-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.110-1.855 5.444-5.231 1.980-1.778-1.825-.955-3.650 2.280-4.200-1.850.315-3.932-.205-4.503-2.246C.28 6.737 0 3.120 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                        </svg>
+                        Bluesky
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="border-b border-sidebar-border p-5">
+            <a href="https://ricochet.rs" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 transition-colors hover:text-muted-foreground">
+                <span aria-hidden="true" class="size-5 shrink-0 bg-current [mask:url('/ricochet-logo.svg')_center/contain_no-repeat]"></span>
+                <span class="font-mono text-lg font-semibold">ricochet</span>
+                <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 7h10v10" />
+                    <path d="M7 17 17 7" />
+                </svg>
+            </a>
+            <p class="mt-3 text-base text-sidebar-foreground/80">The data science<br />deployment platform.</p>
+        </div>
+    </div>
+</aside>
+
+
+<div class="sm:ml-64">
+    <div class="relative mx-auto max-w-3xl px-6 py-12 xl:max-w-[63rem] xl:pr-56">
+        <article>
+            <div class="mb-4 border-b border-border pb-4">
+                
+                <time datetime="2023-03-02T00:00:00Z" class="font-mono text-xs text-muted-foreground">
+                    March 2, 2023
+                </time>
+                
+
+                <div class="mt-4 flex flex-col gap-y-4">
+                    <h1 class="text-3xl font-semibold tracking-tight">Rust traits for R users</h1>
+                    
+                    <p class="text-muted-foreground">and how they&#39;ll make your package better</p>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap gap-2">
+                            
+                            <a href="https://josiah.rs/categories/rust/" class="badge-outline">rust</a>
+                            
+                            <a href="https://josiah.rs/categories/r/" class="badge-outline">r</a>
+                            
+                            <a href="https://josiah.rs/categories/package-development/" class="badge-outline">package-development</a>
+                            
+                            <a href="https://josiah.rs/categories/tutorial/" class="badge-outline">tutorial</a>
+                            
+                        </div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-muted-foreground">Share</span>
+                            <a
+                                href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjosiah%2Ers%2Fposts%2Frust%2Dtraits%2Dfor%2Dr%2Dprogrammers%2F%3Futm%5Fsource%3Dlinkedin%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Drust%2Dtraits%2Dfor%2Dr%2Dprogrammers"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on LinkedIn"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                                    <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <circle cx="88" cy="84" r="12" fill="currentColor" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://bsky.app/intent/compose?text=Rust%20traits%20for%20R%20users%20https%3A%2F%2Fjosiah%2Ers%2Fposts%2Frust%2Dtraits%2Dfor%2Dr%2Dprogrammers%2F%3Futm%5Fsource%3Dbluesky%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Drust%2Dtraits%2Dfor%2Dr%2Dprogrammers"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on Bluesky"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                                </svg>
+                            </a>
+                            <button
+                                type="button"
+                                class="share-copy cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                                data-url="https://josiah.rs/posts/rust-traits-for-r-programmers/?utm_source=link&amp;utm_medium=share&amp;utm_campaign=rust-traits-for-r-programmers"
+                                aria-label="Copy link"
+                            >
+                                <svg class="copy-icon size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                </svg>
+                                <svg class="check-icon hidden size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="josi-prose"><p>In the few months that I’ve been programming in Rust nothing has so
+fundamentally shifted the way that I think about programming—and
+specifically R packages—as Rust traits. I want to talk briefly about
+Rust traits and why I think they can make R packages better.</p>
+<div class="aside">
+<img src="feRris.svg" height="150" />
+</div>
+<p>A trait defines a set of behaviors that can be used by objects of
+different kinds. Each trait is a collection of methods (functions) whose
+behavior is defined abstractly. The traits can then be <code>impl</code>emented
+<em>for</em> different object types. Any object that implements the trait can
+then use that method. It’s kind of confusing, isn’t it? Let’s work
+through <a rel="external" href="https://doc.rust-lang.org/book/ch10-02-traits.html">the example in The
+Book™</a> and how we
+can implement it in R.</p>
+<h2 id="defining-a-trait">Defining a Trait</h2>
+<p>We start by defining a trait called <code>Summary</code> which as a single method
+that returns a <code>String</code>. Note how the definition is rather abstract. We
+know what the function is and what it returns. What happens on the
+inside doesn’t matter to use.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-l-9 z-d-9">trait</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> Summary</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    fn</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> summarize</span><span class="z-l-8 z-d-4">(</span><span class="z-l-2 z-d-5">&amp;</span><span class="z-l-10 z-d-12">self</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5"> -&gt;</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> String</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">}</span></span></code></pre>
+<p>Analogous in R is the definition of an <a rel="external" href="https://adv-r.hadley.nz/s3.html">S3 function
+generic</a>.</p>
+<div class="aside">
+<p>It’s only analogous if the trait implements only one method</p>
+</div>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>Summary</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">x</span><span>)</span><span class="z-l-9 z-d-9"> UseMethod</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">Summary</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span></code></pre>
+<p>The S3 function generic is essentially saying that there is a new
+function called <code>Summary</code> and it will behave differently based on the
+class of object passed to it.</p>
+<div class="aside">
+<p>Note that we can’t specify the output type so we may want to create a
+validator function later</p>
+</div>
+<p>Now we want to define a struct called <code>NewsArticle</code> that contains 4
+fields related to the news paper itself.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-l-9 z-d-9">pub</span><span class="z-l-9 z-d-9"> struct</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> NewsArticle</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    pub</span><span> headline</span><span class="z-l-2 z-d-5">:</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> String</span><span class="z-l-8 z-d-4">,</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    pub</span><span> location</span><span class="z-l-2 z-d-5">:</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> String</span><span class="z-l-8 z-d-4">,</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    pub</span><span> author</span><span class="z-l-2 z-d-5">:</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> String</span><span class="z-l-8 z-d-4">,</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    pub</span><span> content</span><span class="z-l-2 z-d-5">:</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> String</span><span class="z-l-8 z-d-4">,</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">}</span></span></code></pre>
+<p>This is similar to creating a new record in
+<a rel="external" href="https://vctrs.r-lib.org/"><code>vctrs</code></a> which is rather similar to using
+base R.</p>
+<div class="panel-tabset">
+<h2 id="base-r">Base R</h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">structure</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  list</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    headline</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    location</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    author</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    content</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span>    )</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">NewsArticle</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>$headline</span></span>
+<span class="giallo-l"><span>character(0)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$location</span></span>
+<span class="giallo-l"><span>character(0)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$author</span></span>
+<span class="giallo-l"><span>character(0)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$content</span></span>
+<span class="giallo-l"><span>character(0)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>attr(,&quot;class&quot;)</span></span>
+<span class="giallo-l"><span>[1] &quot;NewsArticle&quot;</span></span></code></pre><h2 id="vctrs"><code>vctrs</code></h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">new_rcrd</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  list</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    headline</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    location</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    author</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    content</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span>    )</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">NewsArticle</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>&lt;NewsArticle[0]&gt;</span></span></code></pre></div>
+<h2 id="implementing-a-trait"><code>impl</code>ementing a trait</h2>
+<p>It’s important that we are able to summarise our newspaper article for
+the socials ofc—so we need to <code>impl</code>ement the <code>Summary</code> trait for the
+<code>NewsArticle</code> struct.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-l-9 z-d-9">impl</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> Summary</span><span class="z-l-9 z-d-9"> for</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> NewsArticle</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    fn</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> summarize</span><span class="z-l-8 z-d-4">(</span><span class="z-l-2 z-d-5">&amp;</span><span class="z-l-10 z-d-12">self</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5"> -&gt;</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> String</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">        format!</span><span class="z-l-8 z-d-4">(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">{</span><span class="z-l-8 z-d-4">}</span><span class="z-l-5 z-d-7">, by </span><span class="z-l-8 z-d-4">{</span><span class="z-l-8 z-d-4">}</span><span class="z-l-5 z-d-7"> (</span><span class="z-l-8 z-d-4">{</span><span class="z-l-8 z-d-4">}</span><span class="z-l-5 z-d-7">)</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-10 z-d-12"> self</span><span class="z-l-2 z-d-5">.</span><span>headline</span><span class="z-l-8 z-d-4">,</span><span class="z-l-10 z-d-12"> self</span><span class="z-l-2 z-d-5">.</span><span>author</span><span class="z-l-8 z-d-4">,</span><span class="z-l-10 z-d-12"> self</span><span class="z-l-2 z-d-5">.</span><span>location</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">    }</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">}</span></span></code></pre><div class="aside">
+<p>Notice that the trait is called <code>Summary</code> whereas the method it provides
+is called <code>summarize()</code>. For the sake of example I’m going to call the R
+function <code>Summary()</code> throughout the rest of the example. It’s not
+possible to have a perfect 1:1 relationship between Rust and R ;)</p>
+</div>
+<p>This block defines how the <code>summarize()</code> method will work for a
+<code>NewsArticle</code> struct. It will create a string in the format of
+<code>"{title}, by {author} ({location})"</code>. In R, we have to define the
+<code>NewsArticle</code> method for the <code>Summary</code> function which is done by
+creating a function object with the name signature
+<code>{Generic}.{class} &lt;- function(...) { . . . }</code>.</p>
+<div class="panel-tabset">
+<h2 id="base-r-1">Base R</h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>Summary.NewsArticle</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">x</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  sprintf</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    &quot;</span><span class="z-l-5 z-d-7">%s, by %s (%s)</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span>    x</span><span>[</span><span>[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">headline</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span><span>]</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span>    x</span><span>[</span><span>[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">author</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span><span>]</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span>    x</span><span>[</span><span>[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">location</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span><span>]</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h2 id="vctrs-1"><code>vctrs</code></h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>Summary.NewsArticle</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">x</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  sprintf</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    &quot;</span><span class="z-l-5 z-d-7">%s, by %s (%s)</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">    vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">field</span><span>(</span><span>x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">headline</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">    vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">field</span><span>(</span><span>x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">author</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">    vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">field</span><span>(</span><span>x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">location</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre></div>
+<p>Since Musk’s takeover of twitter, tweets are getting out of hand
+becoming ridiculously long so we need to be able to summarize them too!
+So if we define a <code>Tweet</code> struct and a corresponding implementation of
+<code>Summary</code> we’ll be able to easily summarize them exactly the same way as
+news articles.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">//</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> define the struct</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">pub</span><span class="z-l-9 z-d-9"> struct</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> Tweet</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    pub</span><span> username</span><span class="z-l-2 z-d-5">:</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> String</span><span class="z-l-8 z-d-4">,</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    pub</span><span> content</span><span class="z-l-2 z-d-5">:</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> String</span><span class="z-l-8 z-d-4">,</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    pub</span><span> reply</span><span class="z-l-2 z-d-5">:</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> bool</span><span class="z-l-8 z-d-4">,</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    pub</span><span> retweet</span><span class="z-l-2 z-d-5">:</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> bool</span><span class="z-l-8 z-d-4">,</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">//</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> implement the trait</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">impl</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> Summary</span><span class="z-l-9 z-d-9"> for</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> Tweet</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">    fn</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> summarize</span><span class="z-l-8 z-d-4">(</span><span class="z-l-2 z-d-5">&amp;</span><span class="z-l-10 z-d-12">self</span><span class="z-l-8 z-d-4">)</span><span class="z-l-2 z-d-5"> -&gt;</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> String</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">        format!</span><span class="z-l-8 z-d-4">(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">{</span><span class="z-l-8 z-d-4">}</span><span class="z-l-5 z-d-7">: </span><span class="z-l-8 z-d-4">{</span><span class="z-l-8 z-d-4">}</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-10 z-d-12"> self</span><span class="z-l-2 z-d-5">.</span><span>username</span><span class="z-l-8 z-d-4">,</span><span class="z-l-10 z-d-12"> self</span><span class="z-l-2 z-d-5">.</span><span>content</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">    }</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">}</span></span></code></pre>
+<p>Correspondingly in R, we’re going to be working with both Tweets and
+News Articles. So we need to define a tweet class to contain our tweets
+and a <code>Summary()</code> method for the new class.</p>
+<div class="panel-tabset">
+<h2 id="base-r-2">Base R</h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">structure</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  list</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    username</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    content</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    reply</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> logical</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    retweet</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> logical</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span>  )</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Tweet</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>$username</span></span>
+<span class="giallo-l"><span>character(0)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$content</span></span>
+<span class="giallo-l"><span>character(0)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$reply</span></span>
+<span class="giallo-l"><span>logical(0)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$retweet</span></span>
+<span class="giallo-l"><span>logical(0)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>attr(,&quot;class&quot;)</span></span>
+<span class="giallo-l"><span>[1] &quot;Tweet&quot;</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>Summary.Tweet</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">x</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  sprintf</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">%s: %s</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span> x</span><span>[</span><span>[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">username</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span><span>]</span><span class="z-l-2 z-d-5">,</span><span> x</span><span>[</span><span>[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">content</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span><span>]</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h2 id="vctrs-2">vctrs</h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">new_rcrd</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    list</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    username</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    content</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    reply</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> character</span><span>(</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    retweet</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> logical</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span>  )</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Tweet</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>&lt;Tweet[0]&gt;</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>Summary.Tweet</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">x</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  sprintf</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">    &quot;</span><span class="z-l-5 z-d-7">%s: %s</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">    vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">field</span><span>(</span><span>x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">username</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">    vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">field</span><span>(</span><span>x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">content</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>    )</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre></div>
+<p>We can now define a function that utilizes this trait that will produce
+consistent <code>String</code> output in the same format for both tweets and new
+articles.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-l-9 z-d-9">pub</span><span class="z-l-9 z-d-9"> fn</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> notify</span><span class="z-l-8 z-d-4">(</span><span class="z-l-14 z-d-10">item</span><span class="z-l-2 z-d-5">:</span><span class="z-l-2 z-d-5"> &amp;</span><span class="z-l-9 z-d-9">impl</span><span class="z-l-13 z-l-i z-d-15 z-d-i"> Summary</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4"> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    println!</span><span class="z-l-8 z-d-4">(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">Breaking news! </span><span class="z-l-8 z-d-4">{</span><span class="z-l-8 z-d-4">}</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">,</span><span> item</span><span class="z-l-2 z-d-5">.</span><span class="z-l-3 z-l-i z-d-2 z-d-i">summarize</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">;</span></span>
+<span class="giallo-l"><span class="z-l-8 z-d-4">}</span></span></code></pre>
+<p>This is huge from the R perspective because we can create a <code>notify()</code>
+function that calls <code>Summary()</code> and as long as a method if defined for
+the input class it will work!</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>notify</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">item</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  sprintf</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">Breaking news! %s</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> Summary</span><span>(</span><span>item</span><span>)</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>To test this out lets create a <code>Tweet</code> and a <code>NewsArticle</code>. First we’ll
+create constructor functions for each.</p>
+<div class="panel-tabset">
+<h2 id="base-r-3">Base R</h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>new_article</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">headline</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> location</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> author</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> content</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  structure</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    list</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      headline</span><span class="z-l-2 z-d-5"> =</span><span> headline</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      location</span><span class="z-l-2 z-d-5"> =</span><span> location</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      author</span><span class="z-l-2 z-d-5"> =</span><span> author</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      content</span><span class="z-l-2 z-d-5"> =</span><span> content</span></span>
+<span class="giallo-l"><span>      )</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">NewsArticle</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>new_tweet</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">username</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> content</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> reply</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> retweet</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  structure</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    list</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      username</span><span class="z-l-2 z-d-5"> =</span><span> username</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      content</span><span class="z-l-2 z-d-5"> =</span><span> content</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      reply</span><span class="z-l-2 z-d-5"> =</span><span> reply</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      retweet</span><span class="z-l-2 z-d-5"> =</span><span> retweet</span></span>
+<span class="giallo-l"><span>    )</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Tweet</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h2 id="vctrs-3"><code>vctrs</code></h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>new_article</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">headline</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> location</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> author</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> content</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">  vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">new_rcrd</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    list</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      headline</span><span class="z-l-2 z-d-5"> =</span><span> headline</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      location</span><span class="z-l-2 z-d-5"> =</span><span> location</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      author</span><span class="z-l-2 z-d-5"> =</span><span> author</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      content</span><span class="z-l-2 z-d-5"> =</span><span> content</span></span>
+<span class="giallo-l"><span>      )</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">NewsArticle</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>new_tweet</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">username</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> content</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> reply</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> retweet</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">  vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">new_rcrd</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    list</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      username</span><span class="z-l-2 z-d-5"> =</span><span> username</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      content</span><span class="z-l-2 z-d-5"> =</span><span> content</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      reply</span><span class="z-l-2 z-d-5"> =</span><span> reply</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      retweet</span><span class="z-l-2 z-d-5"> =</span><span> retweet</span></span>
+<span class="giallo-l"><span>    )</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Tweet</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre></div>
+<p>Using the constructors we can create a tweet and a news article.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># https://www.theonion.com/new-absolut-ad-features-swaying-mom-with-one-eye-closed-1850138855</span></span>
+<span class="giallo-l"><span>article</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> new_article</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  &quot;</span><span class="z-l-5 z-d-7">New Absolut Ad Features Swaying Mom With One Eye Closed Telling Camera She Used To Dance</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  &quot;</span><span class="z-l-5 z-d-7">Stockholm</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  &quot;</span><span class="z-l-5 z-d-7">The Onion</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  &quot;</span><span class="z-l-5 z-d-7">The ad concludes abruptly with the mother beginning to cry when, for no particular reason, she suddenly remembers the death of Princess Diana.</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># https://twitter.com/TheOnion/status/1631104570041552896</span></span>
+<span class="giallo-l"><span>tweet</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> new_tweet</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  &quot;</span><span class="z-l-5 z-d-7">@TheOnion</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7">  &quot;</span><span class="z-l-5 z-d-7">Cat Internally Debates Whether Or Not To Rip Head Off Smaller Creature It Just Met https://bit.ly/3J1kNzV</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-10 z-d-12">  FALSE</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-10 z-d-12">  FALSE</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre>
+<p>We can see how notify works for both of these.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">notify</span><span>(</span><span>tweet</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>[1] &quot;Breaking news! @TheOnion: Cat Internally Debates Whether Or Not To Rip Head Off Smaller Creature It Just Met https://bit.ly/3J1kNzV&quot;</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">notify</span><span>(</span><span>article</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>[1] &quot;Breaking news! New Absolut Ad Features Swaying Mom With One Eye Closed Telling Camera She Used To Dance, by The Onion (Stockholm)&quot;</span></span></code></pre><h3 id="what-this-means">what this means</h3>
+<p>This is awesome. This means that any object that we create in the
+future, as long as it implements the <code>Summary()</code> function for its class
+we can utilize the <code>notify()</code> function. This comes with a caveat,
+though—as all good things do.</p>
+<p>The Rust compiler ensures that any object that implements the <code>Summary</code>
+trait returns a single string. R is far more laissez faire than Rust
+with classes and types. One could create a <code>Summary</code> method for an
+object that returns a vector of strings. That would break notify. Either
+<code>notify()</code> should have type checking or you should make sure that your
+method always produces the correct type.</p>
+<h2 id="implications-for-r-packages">Implications for R packages</h2>
+<p>This very simple concept can be transformative for the way that we build
+R packages. R packages are, for the most part, bespoke. Each one serves
+their own purpose and works only within its own types or types it’s
+aware of. But what if an R package could work with <em>any</em> object type?
+Using this idea we can get from Rust traits, we can do that.</p>
+<p>Packages that want to be extensible can make it easy to do so by doing
+two fairly simple things. Low-level and critical functions should be
+exported as generic functions. High level functions that perform some
+useful functionality should be built upon those generics.</p>
+<p>An example is the <a rel="external" href="https://github.com/JosiahParry/sdf"><code>sdf</code></a> package
+I’ve prototyped based on this idea. In this case, I have a spatial data
+frame class that can be implemented on any object that implements
+methods for the following functions:</p>
+<ul>
+<li><code>is_geometry()</code></li>
+<li><code>bounding_box()</code></li>
+<li><code>combine_geometry()</code></li>
+</ul>
+<h3 id="an-example">An example</h3>
+<p>The <code>sdf</code> class is a <code>tibble</code> with a geometry column and a bounding box
+attribute. The function <code>as_sdf()</code> creates an <code>sdf</code> object that tells us
+what type of geometry is used and the bounding box of it.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-9 z-d-9">library</span><span>(</span><span>sf</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>Linking to GEOS 3.13.0, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-9 z-d-9">library</span><span>(</span><span>sdf</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># get some sample data </span></span>
+<span class="giallo-l"><span>g</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-13 z-d-15"> sfdep</span><span class="z-l-2 z-d-5">::</span><span>guerry</span><span>[</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">region</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">as_sdf</span><span>(</span><span>g</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># A tibble: 85 × 2</span></span>
+<span class="giallo-l"><span>   region                                                               geometry</span></span>
+<span class="giallo-l"><span>   &lt;fct&gt;                                                          &lt;MULTIPOLYGON&gt;</span></span>
+<span class="giallo-l"><span> 1 E      (((801150 2092615, 800669 2093190, 800688 2095430, 800780 2095795, 80…</span></span>
+<span class="giallo-l"><span> 2 N      (((729326 2521619, 729320 2521230, 729280 2518544, 728751 2517520, 72…</span></span>
+<span class="giallo-l"><span> 3 C      (((710830 2137350, 711746 2136617, 712430 2135212, 712070 2134132, 71…</span></span>
+<span class="giallo-l"><span> 4 E      (((882701 1920024, 882408 1920733, 881778 1921200, 881526 1922332, 87…</span></span>
+<span class="giallo-l"><span> 5 E      (((886504 1922890, 885733 1922978, 885479 1923276, 883061 1925266, 88…</span></span>
+<span class="giallo-l"><span> 6 S      (((747008 1925789, 746630 1925762, 745723 1925138, 744216 1925236, 74…</span></span>
+<span class="giallo-l"><span> 7 N      (((818893 2514767, 818614 2514515, 817900 2514467, 817327 2514945, 81…</span></span>
+<span class="giallo-l"><span> 8 S      (((509103 1747787, 508820 1747513, 508154 1747093, 505861 1746627, 50…</span></span>
+<span class="giallo-l"><span> 9 E      (((775400 2345600, 775068 2345397, 773587 2345177, 772940 2344780, 77…</span></span>
+<span class="giallo-l"><span>10 S      (((626230 1810121, 626269 1810496, 627494 1811321, 627681 1812424, 62…</span></span>
+<span class="giallo-l"><span># ℹ 75 more rows</span></span></code></pre>
+<p>This is super cool because we can group by and summarize the data just
+because we have those above functions defined for <code>sfc</code> objects (the
+geometry column).</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-9 z-d-9">library</span><span>(</span><span>dplyr</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">as_sdf</span><span>(</span><span>g</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  group_by</span><span>(</span><span>region</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  summarise</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">n</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> n</span><span>(</span><span>)</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># A tibble: 5 × 3</span></span>
+<span class="giallo-l"><span>  region     n                                                          geometry</span></span>
+<span class="giallo-l"><span>  &lt;fct&gt;  &lt;int&gt;                                                    &lt;MULTIPOLYGON&gt;</span></span>
+<span class="giallo-l"><span>1 C         17 (((710830 2137350, 711746 2136617, 712430 2135212, 712070 213413…</span></span>
+<span class="giallo-l"><span>2 E         17 (((801150 2092615, 800669 2093190, 800688 2095430, 800780 209579…</span></span>
+<span class="giallo-l"><span>3 N         17 (((729326 2521619, 729320 2521230, 729280 2518544, 728751 251752…</span></span>
+<span class="giallo-l"><span>4 S         17 (((747008 1925789, 746630 1925762, 745723 1925138, 744216 192523…</span></span>
+<span class="giallo-l"><span>5 W         17 (((456425 2120055, 456229 2120382, 455943 2121064, 456070 212219…</span></span></code></pre>
+<p>Say we want to create a custom <code>Point</code> class that we want to be usable
+by an <code>sdf</code> object. We can do this rather simply by creating the proper
+generics. A <code>Point</code> will be a list of length 2 numeric vectors where the
+first element is the x coordinate and the second element is the y
+coordinate.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># create some points</span></span>
+<span class="giallo-l"><span>pnt_data</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> lapply</span><span>(</span><span class="z-l-16 z-d-16">1</span><span class="z-l-2 z-d-5">:</span><span class="z-l-16 z-d-16">5</span><span class="z-l-2 z-d-5">,</span><span> \</span><span>(</span><span>x</span><span>)</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> runif</span><span>(</span><span class="z-l-16 z-d-16">2</span><span class="z-l-2 z-d-5">,</span><span class="z-l-16 z-d-16"> 0</span><span class="z-l-2 z-d-5">,</span><span class="z-l-16 z-d-16"> 90</span><span>)</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i"># create new vector class</span></span>
+<span class="giallo-l"><span>pnts</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-13 z-d-15"> vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">new_vctr</span><span>(</span><span>pnt_data</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Point</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>pnts</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>&lt;Point[5]&gt;</span></span>
+<span class="giallo-l"><span>[1] 33.37356, 24.34350  80.77240, 41.22992  43.02110, 35.40899 </span></span>
+<span class="giallo-l"><span>[4] 26.096064, 1.978444 24.61735, 14.82955 </span></span></code></pre>
+<p>Now we can start defining our methods. <code>is_geometry()</code> should always
+return TRUE for our type. We can do this like so:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>is_geometry.Point</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">x</span><span>)</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> inherits</span><span>(</span><span>x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Point</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span></code></pre><div class="aside">
+<p>This method will only be dispatched on <code>Point</code>s so it will always
+inherit the <code>Point</code> class. One could just as well always return <code>TRUE</code></p>
+</div>
+<p>Next we need to define a method for the bounding box. This is the the
+maximum and minimum x and y coordinates. Our method should iterate over
+each point and extract the x and y into their own vector and return the
+minimum and maxes. These need to be structured in a particular order.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>bounding_box.Point</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">.x</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  x</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> vapply</span><span>(</span><span>.x</span><span class="z-l-2 z-d-5">,</span><span> `</span><span>[</span><span>`</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> numeric</span><span>(</span><span class="z-l-16 z-d-16">1</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-16 z-d-16"> 1</span><span>)</span></span>
+<span class="giallo-l"><span>  y</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> vapply</span><span>(</span><span>.x</span><span class="z-l-2 z-d-5">,</span><span> `</span><span>[</span><span>`</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> numeric</span><span>(</span><span class="z-l-16 z-d-16">1</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-16 z-d-16"> 2</span><span>)</span></span>
+<span class="giallo-l"><span>  </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  c</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">xmin</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> min</span><span>(</span><span>x</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> ymin</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> min</span><span>(</span><span>y</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> xmax</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> max</span><span>(</span><span>x</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> ymax</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> max</span><span>(</span><span>y</span><span>)</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>Lastly, we need a way to combine the points together. In this case, we
+can just “combine” the points by finding the average point. This is not
+geometrically sound but for the sake of example it suffices. Note that
+the type it returns always has to be the same! There is not a compiler
+forcing us, so we must force ourselves!</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>combine_geometry.Point</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">.x</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  x</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> vapply</span><span>(</span><span>.x</span><span class="z-l-2 z-d-5">,</span><span> `</span><span>[</span><span>`</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> numeric</span><span>(</span><span class="z-l-16 z-d-16">1</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-16 z-d-16"> 1</span><span>)</span></span>
+<span class="giallo-l"><span>  y</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> vapply</span><span>(</span><span>.x</span><span class="z-l-2 z-d-5">,</span><span> `</span><span>[</span><span>`</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> numeric</span><span>(</span><span class="z-l-16 z-d-16">1</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-16 z-d-16"> 2</span><span>)</span></span>
+<span class="giallo-l"><span>  </span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">  vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">new_vctr</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    list</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">c</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">mean</span><span>(</span><span>x</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> mean</span><span>(</span><span>y</span><span>)</span><span>)</span><span>)</span><span class="z-l-2 z-d-5">,</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Point</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>    )</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>With only those 3 functions we’ve defined enough to create an <code>sdf</code>
+object where the geometry column is a <code>Point</code> vector. To illustrate this
+we can use the ggplot2 diamonds data set for example since it has nice x
+and y coordinates.</p>
+<p>First we create a data frame with a <code>Point</code> column.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">data</span><span>(</span><span>diamonds</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> package</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">ggplot2</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>diamond_pnts</span><span class="z-l-2 z-d-5"> &lt;-</span><span> diamonds</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  mutate</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    pnts</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-13 z-d-15"> vctrs</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">new_vctr</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">      purrr</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">map2</span><span>(</span><span>x</span><span class="z-l-2 z-d-5">,</span><span> y</span><span class="z-l-2 z-d-5">,</span><span> `</span><span>c</span><span>`</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Point</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>    )</span></span>
+<span class="giallo-l"><span>  )</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  select</span><span>(</span><span>cut</span><span class="z-l-2 z-d-5">,</span><span> pnts</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">head</span><span>(</span><span>diamond_pnts</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># A tibble: 6 × 2</span></span>
+<span class="giallo-l"><span>  cut             pnts</span></span>
+<span class="giallo-l"><span>  &lt;ord&gt;        &lt;Point&gt;</span></span>
+<span class="giallo-l"><span>1 Ideal     3.95, 3.98</span></span>
+<span class="giallo-l"><span>2 Premium   3.89, 3.84</span></span>
+<span class="giallo-l"><span>3 Good      4.05, 4.07</span></span>
+<span class="giallo-l"><span>4 Premium   4.20, 4.23</span></span>
+<span class="giallo-l"><span>5 Good      4.34, 4.35</span></span>
+<span class="giallo-l"><span>6 Very Good 3.94, 3.96</span></span></code></pre>
+<p>Next we cast it to an <code>sdf</code> object by using <code>as_sdf()</code>.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>diamond_sdf</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> as_sdf</span><span>(</span><span>diamond_pnts</span><span>)</span><span> </span></span>
+<span class="giallo-l"><span>diamond_sdf</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># A tibble: 53,940 × 2</span></span>
+<span class="giallo-l"><span>   cut             pnts</span></span>
+<span class="giallo-l"><span>   &lt;ord&gt;        &lt;Point&gt;</span></span>
+<span class="giallo-l"><span> 1 Ideal     3.95, 3.98</span></span>
+<span class="giallo-l"><span> 2 Premium   3.89, 3.84</span></span>
+<span class="giallo-l"><span> 3 Good      4.05, 4.07</span></span>
+<span class="giallo-l"><span> 4 Premium   4.20, 4.23</span></span>
+<span class="giallo-l"><span> 5 Good      4.34, 4.35</span></span>
+<span class="giallo-l"><span> 6 Very Good 3.94, 3.96</span></span>
+<span class="giallo-l"><span> 7 Very Good 3.95, 3.98</span></span>
+<span class="giallo-l"><span> 8 Very Good 4.07, 4.11</span></span>
+<span class="giallo-l"><span> 9 Fair      3.87, 3.78</span></span>
+<span class="giallo-l"><span>10 Very Good 4.00, 4.05</span></span>
+<span class="giallo-l"><span># ℹ 53,930 more rows</span></span></code></pre>
+<p>Notice that the printing method shows <code>Geometry Type: Point</code> and also
+has a <code>Bounding box:</code>. That means we have effectively extended the <code>sdf</code>
+class by implementing our own methods for the exported generic functions
+from <code>sdf</code>. From that alone the <code>sdf</code> methods for dplyr can be used.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>diamond_sdf</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  group_by</span><span>(</span><span>cut</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  summarise</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">n</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> n</span><span>(</span><span>)</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span># A tibble: 5 × 3</span></span>
+<span class="giallo-l"><span>  cut           n               pnts</span></span>
+<span class="giallo-l"><span>  &lt;ord&gt;     &lt;int&gt;            &lt;Point&gt;</span></span>
+<span class="giallo-l"><span>1 Fair       1610 6.246894, 6.182652</span></span>
+<span class="giallo-l"><span>2 Good       4906 5.838785, 5.850744</span></span>
+<span class="giallo-l"><span>3 Very Good 12082 5.740696, 5.770026</span></span>
+<span class="giallo-l"><span>4 Premium   13791 5.973887, 5.944879</span></span>
+<span class="giallo-l"><span>5 Ideal     21551 5.507451, 5.520080</span></span></code></pre><h3 id="why-this-works">Why this works</h3>
+<p>The dplyr <code>sdf</code> methods work like a charm because they use generic
+functions. Take the <code>summarise()</code> method for example.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-13 z-d-15">sdf</span><span class="z-l-2 z-d-5">:::</span><span>summarise.sdf</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>function (.data, ...) </span></span>
+<span class="giallo-l"><span>{</span></span>
+<span class="giallo-l"><span>    geom_col_name &lt;- attr(.data, &quot;geom_column&quot;)</span></span>
+<span class="giallo-l"><span>    geom_col &lt;- .data[[geom_col_name]]</span></span>
+<span class="giallo-l"><span>    gd &lt;- group_data(.data)</span></span>
+<span class="giallo-l"><span>    summarized_geoms &lt;- lapply(gd$.rows, function(ids) combine_geometry(geom_col[ids]))</span></span>
+<span class="giallo-l"><span>    res &lt;- NextMethod()</span></span>
+<span class="giallo-l"><span>    res[[geom_col_name]] &lt;- rlang::inject(c(!!!summarized_geoms))</span></span>
+<span class="giallo-l"><span>    as_sdf(res)</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"><span>&lt;bytecode: 0x113a2c470&gt;</span></span>
+<span class="giallo-l"><span>&lt;environment: namespace:sdf&gt;</span></span></code></pre>
+<p>This method uses the <code>combine_geometry()</code> generic function.
+<code>combine_geometry()</code> takes a vector of geometries (as determined by
+<code>is_geometry()</code>) and returns a single element. The summarise method does
+not care which method is used. It only cares that the output is
+consistent—in this case that a scalar value is outputted and that
+multiple of those scalars can be combined using <code>c()</code>.</p>
+<h3 id="another-example">Another example</h3>
+<p><a rel="external" href="https://github.com/JosiahParry/sdf#implementing-geos-generics">For a more detailed example check out the section in the README that
+implements an sdf class for geos
+geometry</a>.
+If you’re interested in the details I recommend looking at the source
+code it is very simple.</p>
+<p>First look at the <a rel="external" href="https://github.com/JosiahParry/sdf/blob/main/R/generics.R">generic method
+definitions</a>.
+Then look at the <a rel="external" href="https://github.com/JosiahParry/sdf/blob/main/R/sf-compat.R"><code>sf</code> compatibility
+methods</a>.</p>
+</div>
+        </article>
+    </div>
+</div>
+</main>
+
+        
+
+        <!-- Basecoat JS for interactive components -->
+        <script
+            src="https://josiah.rs/js/basecoat/basecoat.min.js"
+            defer
+        ></script>
+        <!-- Basecoat sidebar component -->
+        <script
+            src="https://josiah.rs/js/basecoat/sidebar.min.js"
+            defer
+        ></script>
+        <!-- Sidebar toggle for mobile -->
+        <script src="https://josiah.rs/js/sidebar-toggle.js" defer></script>
+        <!-- Custom tabs for panel-tabset -->
+        <script src="https://josiah.rs/js/tabs.js" defer></script>
+        <!-- Search functionality -->
+        <script src="https://josiah.rs/js/search.js" defer></script>
+        <script>
+            (() => {
+                const apply = (dark) => {
+                    document.documentElement.classList.toggle("dark", dark);
+
+                    // Toggle syntax highlighting themes via media attribute
+                    const darkSyntax = document.getElementById("syntax-dark");
+                    const lightSyntax = document.getElementById("syntax-light");
+                    if (darkSyntax && lightSyntax) {
+                        darkSyntax.media = dark ? "all" : "not all";
+                        lightSyntax.media = dark ? "not all" : "all";
+                    }
+
+                    try {
+                        localStorage.setItem(
+                            "themeMode",
+                            dark ? "dark" : "light",
+                        );
+                    } catch (_) {}
+                };
+
+                document.addEventListener("basecoat:theme", (event) => {
+                    const mode = event.detail?.mode;
+                    apply(
+                        mode === "dark"
+                            ? true
+                            : mode === "light"
+                              ? false
+                              : !document.documentElement.classList.contains(
+                                    "dark",
+                                ),
+                    );
+                });
+            })();
+        </script>
+        <!-- KaTeX auto-render -->
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+        ></script>
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });"
+        ></script>
+        
+<script src="https://josiah.rs/js/share-links.js" defer></script>
+
+    </body>
+</html>

@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            Implementing OpenID Connect (OIDC) in R | Josiah Parry
+        </title>
+
+        <!-- Tailwind + Basecoat CSS -->
+        <link rel="stylesheet" href="https://josiah.rs/css/style.css" />
+
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap" rel="stylesheet">
+
+        <!-- Determine theme before loading syntax highlighting -->
+        <script>
+            (() => {
+                const stored = localStorage.getItem("themeMode");
+                // Use stored preference if exists, otherwise always default to dark
+                const isDark = stored ? stored === "dark" : true;
+
+                if (isDark) {
+                    document.documentElement.classList.add("dark");
+                }
+            })();
+        </script>
+
+        <!-- Syntax highlighting themes -->
+        <link rel="stylesheet" href="https://josiah.rs/giallo-dark.css" id="syntax-dark" />
+        <link rel="stylesheet" href="https://josiah.rs/giallo-light.css" id="syntax-light" />
+
+        <!-- KaTeX for math rendering -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+        />
+
+        <!-- PostHog analytics -->
+        <script>
+            !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init ir nr qi rr ar Ze er capture calculateEventProperties dr register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty cr hr createPersonProfile setInternalOrTestUser pr Xe gr opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing lr debug At vr getPageViewId captureTraceFeedback captureTraceMetric Je".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+            posthog.init('phc_6GJw8ydX1jrmG8VxPr3b2Ff41O3zzUNmpFS1NcQ0d3x', {
+                api_host: 'https://us.i.posthog.com',
+                defaults: '2026-01-30',
+                person_profiles: 'identified_only',
+            })
+        </script>
+
+        
+    </head>
+    <body class="min-h-screen bg-background text-foreground">
+        <main>
+
+
+
+
+<button
+    data-drawer-target="default-sidebar"
+    data-drawer-toggle="default-sidebar"
+    aria-controls="default-sidebar"
+    type="button"
+    class="m-3 inline-flex size-9 items-center justify-center border border-border bg-background text-foreground sm:hidden"
+>
+    <span class="sr-only">Open sidebar</span>
+    <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
+    </svg>
+</button>
+
+<aside
+    id="default-sidebar"
+    class="fixed top-0 left-0 z-40 h-full w-64 -translate-x-full transition-transform sm:translate-x-0"
+    aria-label="Sidebar"
+>
+    <div class="flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-background text-sidebar-foreground">
+        <div class="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-5">
+            <a href="https://josiah.rs" class="font-mono text-base font-semibold">
+                Josiah Parry
+            </a>
+            <button
+                type="button"
+                aria-label="Toggle dark mode"
+                onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))"
+                class="flex size-8 items-center justify-center border border-sidebar-border text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+            >
+                <svg class="hidden size-4 dark:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2" />
+                    <path d="M12 20v2" />
+                    <path d="m4.93 4.93 1.41 1.41" />
+                    <path d="m17.66 17.66 1.41 1.41" />
+                    <path d="M2 12h2" />
+                    <path d="M20 12h2" />
+                    <path d="m6.34 17.66-1.41 1.41" />
+                    <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+                <svg class="block size-4 dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="relative border-b border-sidebar-border p-3">
+            <div class="relative m-1">
+                <svg class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                    type="search"
+                    placeholder="Search posts"
+                    class="input w-full bg-transparent pr-12 pl-9 text-sm"
+                    id="search-input"
+                />
+                <kbd class="pointer-events-none absolute top-1/2 right-2 flex h-5 -translate-y-1/2 items-center gap-1 border border-sidebar-border bg-muted px-1.5 font-mono text-[10px] leading-none text-muted-foreground"><span>⌘</span><span>K</span></kbd>
+                <div
+                    id="search-results"
+                    class="absolute top-full left-0 z-50 mt-1 hidden max-h-96 w-96 overflow-y-auto border border-border bg-background p-2 shadow-lg"
+                ></div>
+            </div>
+
+            <nav class="mt-3">
+                <ul class="flex flex-col gap-0.5">
+                    <li>
+                        <a href="https://josiah.rs" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                                <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            </svg>
+                            Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/about/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="5" />
+                                <path d="M20 21a8 8 0 0 0-16 0" />
+                            </svg>
+                            About
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/posts/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 bg-sidebar-primary font-medium text-sidebar-primary-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+                                <path d="M18 14h-8" />
+                                <path d="M15 18h-5" />
+                                <path d="M10 6h8v4h-8V6Z" />
+                            </svg>
+                            Posts
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="border-b border-sidebar-border p-3">
+            <h2 class="px-3 pt-1 pb-2 text-xs text-muted-foreground">Socials</h2>
+            <ul class="flex flex-col gap-0.5">
+                <li>
+                    <a href="https://www.youtube.com/@josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <polygon points="160 128 112 96 112 160 160 128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M24,128c0,29.910,3.07,47.45,5.41,56.47A16,16,0,0,0,39,195.42C72.52,208.35,128,208,128,208s55.48.35,89-12.58a16,16,0,0,0,9.630-10.95c2.34-9,5.410-26.560,5.410-56.470s-3.070-47.450-5.410-56.470a16,16,0,0,0-9.630-11C183.48,47.65,128,48,128,48s-55.48-.35-89,12.58a16,16,0,0,0-9.630,11C27.07,80.54,24,98.09,24,128Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        YouTube
+                    </a>
+                </li>
+                <li>
+                    <a href="https://www.linkedin.com/in/josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <circle cx="88" cy="84" r="12" fill="currentColor" />
+                        </svg>
+                        LinkedIn
+                    </a>
+                </li>
+                <li>
+                    <a href="http://github.com/josiahparry/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M119.83,56A52,52,0,0,0,76,32a51.92,51.92,0,0,0-3.49,44.7A49.28,49.28,0,0,0,64,104v8a48,48,0,0,0,48,48h48a48,48,0,0,0,48-48v-8a49.28,49.28,0,0,0-8.51-27.3A51.92,51.92,0,0,0,196,32a52,52,0,0,0-43.83,24Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,232V192a32,32,0,0,1,32-32h0a32,32,0,0,1,32,32v40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,208H72a32,32,0,0,1-32-32A32,32,0,0,0,8,144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        GitHub
+                    </a>
+                </li>
+                <li>
+                    <a href="https://fosstodon.org/@josi" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M160,224H72a32,32,0,0,1-32-32V72A32,32,0,0,1,72,40H184a32,32,0,0,1,32,32v72a32,32,0,0,1-32,32H40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M128,136V104a24,24,0,0,0-48,0v32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M176,136V104a24,24,0,0,0-48,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        Mastodon
+                    </a>
+                </li>
+                <li>
+                    <a href="https://bsky.app/profile/josiahparry.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.290 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.040-2.653 2.561-4.504 2.246 3.236.551 4.060 2.375 2.281 4.200-3.376 3.464-4.852-.870-5.230-1.980-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.110-1.855 5.444-5.231 1.980-1.778-1.825-.955-3.650 2.280-4.200-1.850.315-3.932-.205-4.503-2.246C.28 6.737 0 3.120 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                        </svg>
+                        Bluesky
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="border-b border-sidebar-border p-5">
+            <a href="https://ricochet.rs" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 transition-colors hover:text-muted-foreground">
+                <span aria-hidden="true" class="size-5 shrink-0 bg-current [mask:url('/ricochet-logo.svg')_center/contain_no-repeat]"></span>
+                <span class="font-mono text-lg font-semibold">ricochet</span>
+                <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 7h10v10" />
+                    <path d="M7 17 17 7" />
+                </svg>
+            </a>
+            <p class="mt-3 text-base text-sidebar-foreground/80">The data science<br />deployment platform.</p>
+        </div>
+    </div>
+</aside>
+
+
+<div class="sm:ml-64">
+    <div class="relative mx-auto max-w-3xl px-6 py-12 xl:max-w-[63rem] xl:pr-56">
+        <article>
+            <div class="mb-4 border-b border-border pb-4">
+                
+                <time datetime="2024-11-28T00:00:00Z" class="font-mono text-xs text-muted-foreground">
+                    November 28, 2024
+                </time>
+                
+
+                <div class="mt-4 flex flex-col gap-y-4">
+                    <h1 class="text-3xl font-semibold tracking-tight">Implementing OpenID Connect (OIDC) in R</h1>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap gap-2">
+                            
+                            <a href="https://josiah.rs/categories/r/" class="badge-outline">r</a>
+                            
+                            <a href="https://josiah.rs/categories/httr2/" class="badge-outline">httr2</a>
+                            
+                            <a href="https://josiah.rs/categories/auth/" class="badge-outline">auth</a>
+                            
+                            <a href="https://josiah.rs/categories/oidc/" class="badge-outline">oidc</a>
+                            
+                        </div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-muted-foreground">Share</span>
+                            <a
+                                href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjosiah%2Ers%2Fposts%2Fhttr2%2Doidc%2F%3Futm%5Fsource%3Dlinkedin%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Dhttr2%2Doidc"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on LinkedIn"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                                    <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <circle cx="88" cy="84" r="12" fill="currentColor" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://bsky.app/intent/compose?text=Implementing%20OpenID%20Connect%20%28OIDC%29%20in%20R%20https%3A%2F%2Fjosiah%2Ers%2Fposts%2Fhttr2%2Doidc%2F%3Futm%5Fsource%3Dbluesky%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Dhttr2%2Doidc"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on Bluesky"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                                </svg>
+                            </a>
+                            <button
+                                type="button"
+                                class="share-copy cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                                data-url="https://josiah.rs/posts/httr2-oidc/?utm_source=link&amp;utm_medium=share&amp;utm_campaign=httr2-oidc"
+                                aria-label="Copy link"
+                            >
+                                <svg class="copy-icon size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                </svg>
+                                <svg class="check-icon hidden size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="josi-prose"><p>I am working on a rust project that I want to use OpenID Connect for.
+I’m struggling to wrap my head around it, so naturally, I implemented it
+in R to understand it better.</p>
+<h2 id="what-is-oidc">What is OIDC?</h2>
+<p><a rel="external" href="https://openid.net/developers/how-connect-works/">OpenID Connect
+(OIDC)</a> is an
+authentication standard based on OAuth 2.0. The hope is that most
+identity providers (IDP) can have an implementation of OIDC so that
+plugging in their authentication system is pretty straight forward.</p>
+<h2 id="oidc-discovery">OIDC discovery</h2>
+<p>Each OIDC provider has an
+<code>{issuer_url}/.well-known/openid-configuration</code> URL which contains
+information about the authentication provider. This is a public facing
+document that can be used to find endpoints and other information</p>
+<p>For this example, I’ve created a free account at
+<a rel="external" href="https://auth0.com/">Auth0</a> and made an application. I’ll store the url
+in a variable called <code>issuer_url</code></p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>issuer_url</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">https://dev-2ts7ytkts28hfj4o.us.auth0.com</span><span class="z-l-5 z-d-7">&quot;</span></span></code></pre>
+<p>Accessing the <code>openid-configuration</code> is a simple get request. We’ll
+create an <code>oidc_discovery()</code> function. This will return a list and we
+will give it a class <code>oidc_provider</code></p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-9 z-d-9">library</span><span>(</span><span>httr2</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>oidc_discovery</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">issuer_url</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  res</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> request</span><span>(</span><span>issuer_url</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    req_url_path_append</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">.well-known</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">openid-configuration</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    req_perform</span><span>(</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    resp_body_json</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  structure</span><span>(</span><span>res</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> class</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> c</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">oidc_provider</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">list</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><div>
+<blockquote>
+<p><strong>Tip</strong></p>
+<p>I’ve also given this object a nicer print method based on the
+<code>httr2_oauth_client</code> class in <a rel="external" href="https://httr2.r-lib.org"><code>{httr2}</code></a>.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>print.oidc_provider</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> ...</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">    # adapted from httr2:::print.httr2_request</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">    cli</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">cli_text</span><span>(</span><span class="z-l-13 z-d-15">cli</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">style_bold</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">&lt;</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> paste</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">class</span><span>(</span><span>x</span><span>)</span><span>[</span><span class="z-l-16 z-d-16">1</span><span>]</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> collapse</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">/</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">&gt;</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span>)</span></span>
+<span class="giallo-l"><span>    lines</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> vapply</span><span>(</span></span>
+<span class="giallo-l"><span>        x</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span>        \</span><span>(</span><span>.x</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">        if</span><span> (</span><span class="z-l-3 z-l-i z-d-2 z-d-i">is.atomic</span><span>(</span><span>.x</span><span>)</span><span class="z-l-2 z-d-5"> &amp;&amp;</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> length</span><span>(</span><span>.x</span><span>)</span><span class="z-l-2 z-d-5"> ==</span><span class="z-l-16 z-d-16"> 1</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">            if</span><span> (</span><span class="z-l-3 z-l-i z-d-2 z-d-i">is.character</span><span>(</span><span>.x</span><span>)</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">                paste0</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span> .x</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>            }</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">            else</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">                format</span><span>(</span><span>.x</span><span>)</span></span>
+<span class="giallo-l"><span>            }</span></span>
+<span class="giallo-l"><span>        }</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">        else</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">            class</span><span>(</span><span>.x</span><span>)</span><span>[</span><span class="z-l-16 z-d-16">1</span><span>]</span></span>
+<span class="giallo-l"><span>        }</span></span>
+<span class="giallo-l"><span>        }</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">        character</span><span>(</span><span class="z-l-16 z-d-16">1</span><span>)</span></span>
+<span class="giallo-l"><span>    )</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">    cli</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">cli_dl</span><span>(</span><span>lines</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    invisible</span><span>(</span><span>x</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre></blockquote>
+</div>
+<p>Using this gives us a very informative list that we will use for
+identifying our authorization endpoints.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>provider</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> oidc_discovery</span><span>(</span><span>issuer_url</span><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>&lt;oidc_provider&gt;</span></span>
+<span class="giallo-l"><span>issuer: &#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/&#39;</span></span>
+<span class="giallo-l"><span>authorization_endpoint: &#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/authorize&#39;</span></span>
+<span class="giallo-l"><span>token_endpoint: &#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/oauth/token&#39;</span></span>
+<span class="giallo-l"><span>device_authorization_endpoint: &#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/oauth/device/code&#39;</span></span>
+<span class="giallo-l"><span>userinfo_endpoint: &#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/userinfo&#39;</span></span>
+<span class="giallo-l"><span>mfa_challenge_endpoint: &#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/mfa/challenge&#39;</span></span>
+<span class="giallo-l"><span>jwks_uri: &#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/.well-known/jwks.json&#39;</span></span>
+<span class="giallo-l"><span>registration_endpoint: &#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/oidc/register&#39;</span></span>
+<span class="giallo-l"><span>revocation_endpoint: &#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/oauth/revoke&#39;</span></span>
+<span class="giallo-l"><span>scopes_supported: list</span></span>
+<span class="giallo-l"><span>response_types_supported: list</span></span>
+<span class="giallo-l"><span>code_challenge_methods_supported: list</span></span>
+<span class="giallo-l"><span>response_modes_supported: list</span></span>
+<span class="giallo-l"><span>subject_types_supported: list</span></span>
+<span class="giallo-l"><span>token_endpoint_auth_methods_supported: list</span></span>
+<span class="giallo-l"><span>claims_supported: list</span></span>
+<span class="giallo-l"><span>request_uri_parameter_supported: FALSE</span></span>
+<span class="giallo-l"><span>request_parameter_supported: FALSE</span></span>
+<span class="giallo-l"><span>id_token_signing_alg_values_supported: list</span></span>
+<span class="giallo-l"><span>token_endpoint_auth_signing_alg_values_supported: list</span></span>
+<span class="giallo-l"><span>end_session_endpoint:</span></span>
+<span class="giallo-l"><span>&#39;https://dev-2ts7ytkts28hfj4o.us.auth0.com/oidc/logout&#39;</span></span></code></pre>
+<p>The information in this object will be used for our oauth flows with
+<code>httr2</code>.</p>
+<h2 id="oidc-client-object">OIDC Client Object</h2>
+<p>In httr2, we create an <code>httr2_oauth_client</code> object to be used for our
+authentication flows. We will generalize that approac and create
+<code>oidc_client()</code>.</p>
+<p>In this function, we will store the <code>redirect_uri</code> into the client
+itself as well as tack on the <code>oidc_client</code> subclass. This will give us
+a nicer print method and prevent us from having to put in the
+<code>redirect_uri</code> multiple times.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>oidc_client</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  oidc_provider</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  client_id</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> Sys.getenv</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">OIDC_CLIENT</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  client_secret</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> Sys.getenv</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">OIDC_SECRET</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  redirect_uri</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> oauth_redirect_uri</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  client</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> oauth_client</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    id</span><span class="z-l-2 z-d-5"> =</span><span> client_id</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    secret</span><span class="z-l-2 z-d-5"> =</span><span> client_secret</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    token_url</span><span class="z-l-2 z-d-5"> =</span><span> oidc_provider</span><span>[</span><span>[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">token_endpoint</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span><span>]</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>  client</span><span>[</span><span>[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">redirect_uri</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span><span>]</span><span class="z-l-2 z-d-5"> &lt;-</span><span> redirect_uri</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  class</span><span>(</span><span>client</span><span>)</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> c</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">oidc_client</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> class</span><span>(</span><span>client</span><span>)</span><span>)</span></span>
+<span class="giallo-l"><span>  client</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>This function fetches the client id and secret from environment
+variables. This is because we do not want to store these variables
+directly in our code.</p>
+<div class="alert-tip">
+<p>Use <code>usethis::edit_r_environ()</code> to set these variables globally.
+Alternatively, you can use something like <code>config</code> to have a
+<code>config.yml</code> file or an alternative environment management system. But
+at the end of the day just please do not store your credentials in your
+code!!!!</p>
+</div>
+<p>For Auth0, you have to specify which redirect URIs can be trusted. In my
+case I set it to <code>http://localhost:3000/oauth/callback</code> in my
+application settings.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>client</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> oidc_client</span><span>(</span></span>
+<span class="giallo-l"><span>    provider</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    redirect_uri</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">http://localhost:3000/oauth/callback</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>&lt;oidc_client/httr2_oauth_client&gt;</span></span>
+<span class="giallo-l"><span>name: bf83aacb811320e5da430601736f1286</span></span>
+<span class="giallo-l"><span>id:</span></span>
+<span class="giallo-l"><span>secret: &lt;REDACTED&gt;</span></span>
+<span class="giallo-l"><span>token_url: https://dev-2ts7ytkts28hfj4o.us.auth0.com/oauth/token</span></span>
+<span class="giallo-l"><span>auth: oauth_client_req_auth_body</span></span>
+<span class="giallo-l"><span>redirect_uri: http://localhost:3000/oauth/callback</span></span></code></pre>
+<p>This client will now be used for our authentication steps.</p>
+<h2 id="oauth2-code-flow">OAuth2 Code Flow</h2>
+<p>The most secure method of authentication with OAuth2 is the code flow.
+This is also the most common when building web applications. It will
+send you to the external provider to authenticate there, then return you
+to the app when complete with an <code>access_token</code> and an <code>id_token</code>.</p>
+<p>Here we create the <code>oidc_flow_auth_code()</code> function. The authorization
+endpoint will likely be different for providers. This is why we fetch it
+from the provider itself.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>oidc_flow_auth_code</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  client</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  provider</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  scope</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">openid profile email</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  oauth_flow_auth_code</span><span>(</span></span>
+<span class="giallo-l"><span>    client</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span>    provider</span><span class="z-l-2 z-d-5">$</span><span>authorization_endpoint</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    scope</span><span class="z-l-2 z-d-5"> =</span><span> scope</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">    redirect_uri</span><span class="z-l-2 z-d-5"> =</span><span> client</span><span class="z-l-2 z-d-5">$</span><span>redirect_uri</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><div class="alert-note">
+<p>Now that I’m looking at this again, it may be worth storing the the
+authorization endpoint into the client too…</p>
+</div>
+<p>When we authenticate with OIDC we most also provide the <code>openid</code> scope.
+This indicates to the provider that the OIDC protocol will be used.
+Additionally, OIDC uses something called json web-tokens (JWT).</p>
+<p>JWTs have “claims” associated with them. This is basic informations
+about the user that is authenticated. These get stored alongside the
+<code>access_token</code> as an <code>id_token</code>.</p>
+<p>The <a rel="external" href="https://openid.net/specs/openid-connect-basic-1_0.html#StandardClaims">standard
+claim</a>
+<code>profile</code> will give you a lot of basic information about an end-user. It
+wraps up the name, family_name, given_name, middle_name, nickname,
+preferred_username, profile, picture, website, gender, birthdate,
+zoneinfo, and locale claims.</p>
+<p>Specify the claim you want after <code>openid</code> in the <code>scope</code> argument</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>token</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> oidc_flow_auth_code</span><span>(</span></span>
+<span class="giallo-l"><span>  client</span><span class="z-l-2 z-d-5">,</span><span> provider</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">  scope</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">openid profile</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>&lt;httr2_token&gt;</span></span>
+<span class="giallo-l"><span>token_type: Bearer</span></span>
+<span class="giallo-l"><span>access_token: &lt;REDACTED&gt;</span></span>
+<span class="giallo-l"><span>expires_at: 2024-11-29 11:07:12</span></span>
+<span class="giallo-l"><span>id_token: &lt;REDACTED&gt;</span></span>
+<span class="giallo-l"><span>scope: openid profile</span></span></code></pre>
+<p>With this you’ve now authenticated using OIDC. Though you may want to
+access the user information in the token. We can do that by decoding the
+<code>id_token</code>.</p>
+<h2 id="accessing-claims">Accessing Claims</h2>
+<p>Here we create a function <code>parse_id_token()</code> which takes the contents of
+<code>token$id_token</code> and parses it into something human representable.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>token</span><span class="z-l-2 z-d-5">$</span><span>id_token</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>&quot;eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImV0WWVUTjhseGJ6VENZblBMNnhxSyJ9.eyJnaXZlbl9uYW1lIjoiSm9zaWFoIiwiZmFtaWx5X25hbWUiOiJQYXJyeSIsIm5pY2tuYW1lIjoiam9zaWFoLnBhcnJ5IiwibmFtZSI6Ikpvc2lhaCBQYXJyeSIsInBpY3R1cmUiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5...truncate&quot;</span></span></code></pre>
+<p>This is base64 encoded nonsense. Below is an opinionated way to decode
+this. I utilize the <a rel="external" href="https://extendr.github.io/b64/"><code>{b64}</code></a> package
+for fast decoding. Then use
+<a rel="external" href="https://coolbutuseless.github.io/package/yyjsonr/index.html"><code>{yyjsonr}</code></a>
+for fast json parsing.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>parse_id_token</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">token</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  parts</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> strsplit</span><span>(</span><span>token</span><span class="z-l-2 z-d-5">$</span><span>id_token</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-15 z-d-13">\\</span><span class="z-l-5 z-d-7">.</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span>[</span><span>[</span><span class="z-l-16 z-d-16">1</span><span>]</span><span>]</span><span>[</span><span class="z-l-16 z-d-16">1</span><span class="z-l-2 z-d-5">:</span><span class="z-l-16 z-d-16">2</span><span>]</span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">  b64</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">decode</span><span>(</span><span>parts</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> eng</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-13 z-d-15"> b64</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">engine</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">url_safe_no_pad</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    lapply</span><span>(</span><span>rawToChar</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">    rlang</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">set_names</span><span>(</span><span class="z-l-3 z-l-i z-d-2 z-d-i">c</span><span>(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">header</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">payload</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    lapply</span><span>(</span><span class="z-l-13 z-d-15">yyjsonr</span><span class="z-l-2 z-d-5">::</span><span>read_json_str</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="plain"><span class="giallo-l"><span>$header</span></span>
+<span class="giallo-l"><span>$header$alg</span></span>
+<span class="giallo-l"><span>[1] &quot;RS256&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$header$typ</span></span>
+<span class="giallo-l"><span>[1] &quot;JWT&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$header$kid</span></span>
+<span class="giallo-l"><span>[1] &quot;redacted&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload</span></span>
+<span class="giallo-l"><span>$payload$given_name</span></span>
+<span class="giallo-l"><span>[1] &quot;Josiah&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$family_name</span></span>
+<span class="giallo-l"><span>[1] &quot;Parry&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$nickname</span></span>
+<span class="giallo-l"><span>[1] &quot;josiah.parry&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$name</span></span>
+<span class="giallo-l"><span>[1] &quot;Josiah Parry&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$picture</span></span>
+<span class="giallo-l"><span>[1] &quot;redacted&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$updated_at</span></span>
+<span class="giallo-l"><span>[1] &quot;2024-11-28T00:46:24.934Z&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$iss</span></span>
+<span class="giallo-l"><span>[1] &quot;https://dev-2ts7ytkts28hfj4o.us.auth0.com/&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$aud</span></span>
+<span class="giallo-l"><span>[1] &quot;mi3FRXJuJarrM7rFBDr0N270l84ANSXo&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$iat</span></span>
+<span class="giallo-l"><span>[1] 1732820832</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$exp</span></span>
+<span class="giallo-l"><span>[1] 1732856832</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$sub</span></span>
+<span class="giallo-l"><span>[1] &quot;redacted&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>$payload$sid</span></span>
+<span class="giallo-l"><span>[1] &quot;redacted&quot;</span></span></code></pre><h2 id="authenticating-requests-with-oidc">Authenticating requests with OIDC</h2>
+<p>However, you may want to wrap your requests with your OIDC auth
+provider.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>req_auth_oidc</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">req</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> provider</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> client</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> scope</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">openid profile email</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span>  req</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    req_oauth_auth_code</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      client</span><span class="z-l-2 z-d-5"> =</span><span> client</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      auth_url</span><span class="z-l-2 z-d-5"> =</span><span> provider</span><span class="z-l-2 z-d-5">$</span><span>authorization_endpoint</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      scope</span><span class="z-l-2 z-d-5"> =</span><span> scope</span><span class="z-l-2 z-d-5">,</span></span>
+<span class="giallo-l"><span class="z-l-14 z-l-i z-d-10 z-d-i">      redirect_uri</span><span class="z-l-2 z-d-5"> =</span><span> client</span><span class="z-l-2 z-d-5">$</span><span>redirect_uri</span></span>
+<span class="giallo-l"><span>    )</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre><h2 id="accessing-userinfo">Accessing <code>UserInfo</code></h2>
+<p>Each OIDC provider also has a <code>UserInfo</code> endpoint that can be accessed
+for user-level claims.</p>
+<p>We can wrap this up as well:</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>oidc_user_info</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-9 z-d-9"> function</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">provider</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> token</span><span>)</span><span> {</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  request</span><span>(</span><span>provider</span><span>[</span><span>[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">userinfo_endpoint</span><span class="z-l-5 z-d-7">&quot;</span><span>]</span><span>]</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    req_auth_bearer_token</span><span>(</span><span>token</span><span class="z-l-2 z-d-5">$</span><span>access_token</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    req_perform</span><span>(</span><span>)</span><span class="z-l-2 z-d-5"> |&gt;</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">    resp_body_json</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>Note that this will only give you the user information that is
+associated with the claims used to authenticate with as well.</p>
+</div>
+        </article>
+    </div>
+</div>
+</main>
+
+        
+
+        <!-- Basecoat JS for interactive components -->
+        <script
+            src="https://josiah.rs/js/basecoat/basecoat.min.js"
+            defer
+        ></script>
+        <!-- Basecoat sidebar component -->
+        <script
+            src="https://josiah.rs/js/basecoat/sidebar.min.js"
+            defer
+        ></script>
+        <!-- Sidebar toggle for mobile -->
+        <script src="https://josiah.rs/js/sidebar-toggle.js" defer></script>
+        <!-- Custom tabs for panel-tabset -->
+        <script src="https://josiah.rs/js/tabs.js" defer></script>
+        <!-- Search functionality -->
+        <script src="https://josiah.rs/js/search.js" defer></script>
+        <script>
+            (() => {
+                const apply = (dark) => {
+                    document.documentElement.classList.toggle("dark", dark);
+
+                    // Toggle syntax highlighting themes via media attribute
+                    const darkSyntax = document.getElementById("syntax-dark");
+                    const lightSyntax = document.getElementById("syntax-light");
+                    if (darkSyntax && lightSyntax) {
+                        darkSyntax.media = dark ? "all" : "not all";
+                        lightSyntax.media = dark ? "not all" : "all";
+                    }
+
+                    try {
+                        localStorage.setItem(
+                            "themeMode",
+                            dark ? "dark" : "light",
+                        );
+                    } catch (_) {}
+                };
+
+                document.addEventListener("basecoat:theme", (event) => {
+                    const mode = event.detail?.mode;
+                    apply(
+                        mode === "dark"
+                            ? true
+                            : mode === "light"
+                              ? false
+                              : !document.documentElement.classList.contains(
+                                    "dark",
+                                ),
+                    );
+                });
+            })();
+        </script>
+        <!-- KaTeX auto-render -->
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+        ></script>
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });"
+        ></script>
+        
+<script src="https://josiah.rs/js/share-links.js" defer></script>
+
+    </body>
+</html>

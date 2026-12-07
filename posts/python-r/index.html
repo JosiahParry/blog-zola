@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            Python &amp; R in production — the API way | Josiah Parry
+        </title>
+
+        <!-- Tailwind + Basecoat CSS -->
+        <link rel="stylesheet" href="https://josiah.rs/css/style.css" />
+
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap" rel="stylesheet">
+
+        <!-- Determine theme before loading syntax highlighting -->
+        <script>
+            (() => {
+                const stored = localStorage.getItem("themeMode");
+                // Use stored preference if exists, otherwise always default to dark
+                const isDark = stored ? stored === "dark" : true;
+
+                if (isDark) {
+                    document.documentElement.classList.add("dark");
+                }
+            })();
+        </script>
+
+        <!-- Syntax highlighting themes -->
+        <link rel="stylesheet" href="https://josiah.rs/giallo-dark.css" id="syntax-dark" />
+        <link rel="stylesheet" href="https://josiah.rs/giallo-light.css" id="syntax-light" />
+
+        <!-- KaTeX for math rendering -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+        />
+
+        <!-- PostHog analytics -->
+        <script>
+            !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init ir nr qi rr ar Ze er capture calculateEventProperties dr register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty cr hr createPersonProfile setInternalOrTestUser pr Xe gr opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing lr debug At vr getPageViewId captureTraceFeedback captureTraceMetric Je".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+            posthog.init('phc_6GJw8ydX1jrmG8VxPr3b2Ff41O3zzUNmpFS1NcQ0d3x', {
+                api_host: 'https://us.i.posthog.com',
+                defaults: '2026-01-30',
+                person_profiles: 'identified_only',
+            })
+        </script>
+
+        
+    </head>
+    <body class="min-h-screen bg-background text-foreground">
+        <main>
+
+
+
+
+<button
+    data-drawer-target="default-sidebar"
+    data-drawer-toggle="default-sidebar"
+    aria-controls="default-sidebar"
+    type="button"
+    class="m-3 inline-flex size-9 items-center justify-center border border-border bg-background text-foreground sm:hidden"
+>
+    <span class="sr-only">Open sidebar</span>
+    <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
+    </svg>
+</button>
+
+<aside
+    id="default-sidebar"
+    class="fixed top-0 left-0 z-40 h-full w-64 -translate-x-full transition-transform sm:translate-x-0"
+    aria-label="Sidebar"
+>
+    <div class="flex h-full flex-col overflow-y-auto border-r border-sidebar-border bg-background text-sidebar-foreground">
+        <div class="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-5">
+            <a href="https://josiah.rs" class="font-mono text-base font-semibold">
+                Josiah Parry
+            </a>
+            <button
+                type="button"
+                aria-label="Toggle dark mode"
+                onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))"
+                class="flex size-8 items-center justify-center border border-sidebar-border text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+            >
+                <svg class="hidden size-4 dark:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2" />
+                    <path d="M12 20v2" />
+                    <path d="m4.93 4.93 1.41 1.41" />
+                    <path d="m17.66 17.66 1.41 1.41" />
+                    <path d="M2 12h2" />
+                    <path d="M20 12h2" />
+                    <path d="m6.34 17.66-1.41 1.41" />
+                    <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+                <svg class="block size-4 dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="relative border-b border-sidebar-border p-3">
+            <div class="relative m-1">
+                <svg class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                    type="search"
+                    placeholder="Search posts"
+                    class="input w-full bg-transparent pr-12 pl-9 text-sm"
+                    id="search-input"
+                />
+                <kbd class="pointer-events-none absolute top-1/2 right-2 flex h-5 -translate-y-1/2 items-center gap-1 border border-sidebar-border bg-muted px-1.5 font-mono text-[10px] leading-none text-muted-foreground"><span>⌘</span><span>K</span></kbd>
+                <div
+                    id="search-results"
+                    class="absolute top-full left-0 z-50 mt-1 hidden max-h-96 w-96 overflow-y-auto border border-border bg-background p-2 shadow-lg"
+                ></div>
+            </div>
+
+            <nav class="mt-3">
+                <ul class="flex flex-col gap-0.5">
+                    <li>
+                        <a href="https://josiah.rs" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                                <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            </svg>
+                            Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/about/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="5" />
+                                <path d="M20 21a8 8 0 0 0-16 0" />
+                            </svg>
+                            About
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://josiah.rs/posts/" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 bg-sidebar-primary font-medium text-sidebar-primary-foreground">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+                                <path d="M18 14h-8" />
+                                <path d="M15 18h-5" />
+                                <path d="M10 6h8v4h-8V6Z" />
+                            </svg>
+                            Posts
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="border-b border-sidebar-border p-3">
+            <h2 class="px-3 pt-1 pb-2 text-xs text-muted-foreground">Socials</h2>
+            <ul class="flex flex-col gap-0.5">
+                <li>
+                    <a href="https://www.youtube.com/@josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <polygon points="160 128 112 96 112 160 160 128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M24,128c0,29.910,3.07,47.45,5.41,56.47A16,16,0,0,0,39,195.42C72.52,208.35,128,208,128,208s55.48.35,89-12.58a16,16,0,0,0,9.630-10.95c2.34-9,5.410-26.560,5.410-56.470s-3.070-47.450-5.410-56.470a16,16,0,0,0-9.630-11C183.48,47.65,128,48,128,48s-55.48-.35-89,12.58a16,16,0,0,0-9.630,11C27.07,80.54,24,98.09,24,128Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        YouTube
+                    </a>
+                </li>
+                <li>
+                    <a href="https://www.linkedin.com/in/josiahparry" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <circle cx="88" cy="84" r="12" fill="currentColor" />
+                        </svg>
+                        LinkedIn
+                    </a>
+                </li>
+                <li>
+                    <a href="http://github.com/josiahparry/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M119.83,56A52,52,0,0,0,76,32a51.92,51.92,0,0,0-3.49,44.7A49.28,49.28,0,0,0,64,104v8a48,48,0,0,0,48,48h48a48,48,0,0,0,48-48v-8a49.28,49.28,0,0,0-8.51-27.3A51.92,51.92,0,0,0,196,32a52,52,0,0,0-43.83,24Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,232V192a32,32,0,0,1,32-32h0a32,32,0,0,1,32,32v40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M104,208H72a32,32,0,0,1-32-32A32,32,0,0,0,8,144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        GitHub
+                    </a>
+                </li>
+                <li>
+                    <a href="https://fosstodon.org/@josi" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                            <rect width="256" height="256" fill="none" />
+                            <path d="M160,224H72a32,32,0,0,1-32-32V72A32,32,0,0,1,72,40H184a32,32,0,0,1,32,32v72a32,32,0,0,1-32,32H40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M128,136V104a24,24,0,0,0-48,0v32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                            <path d="M176,136V104a24,24,0,0,0-48,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                        </svg>
+                        Mastodon
+                    </a>
+                </li>
+                <li>
+                    <a href="https://bsky.app/profile/josiahparry.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-2 text-sm transition-colors [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.290 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.040-2.653 2.561-4.504 2.246 3.236.551 4.060 2.375 2.281 4.200-3.376 3.464-4.852-.870-5.230-1.980-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.110-1.855 5.444-5.231 1.980-1.778-1.825-.955-3.650 2.280-4.200-1.850.315-3.932-.205-4.503-2.246C.28 6.737 0 3.120 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                        </svg>
+                        Bluesky
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="border-b border-sidebar-border p-5">
+            <a href="https://ricochet.rs" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 transition-colors hover:text-muted-foreground">
+                <span aria-hidden="true" class="size-5 shrink-0 bg-current [mask:url('/ricochet-logo.svg')_center/contain_no-repeat]"></span>
+                <span class="font-mono text-lg font-semibold">ricochet</span>
+                <svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 7h10v10" />
+                    <path d="M7 17 17 7" />
+                </svg>
+            </a>
+            <p class="mt-3 text-base text-sidebar-foreground/80">The data science<br />deployment platform.</p>
+        </div>
+    </div>
+</aside>
+
+
+<div class="sm:ml-64">
+    <div class="relative mx-auto max-w-3xl px-6 py-12 xl:max-w-[63rem] xl:pr-56">
+        <article>
+            <div class="mb-4 border-b border-border pb-4">
+                
+                <time datetime="2021-03-28" class="font-mono text-xs text-muted-foreground">
+                    March 28, 2021
+                </time>
+                
+
+                <div class="mt-4 flex flex-col gap-y-4">
+                    <h1 class="text-3xl font-semibold tracking-tight">Python &amp; R in production — the API way</h1>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap gap-2">
+                            
+                        </div>
+                        
+                        
+                        
+                        
+                        
+                        
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-muted-foreground">Share</span>
+                            <a
+                                href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fjosiah%2Ers%2Fposts%2Fpython%2Dr%2F%3Futm%5Fsource%3Dlinkedin%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Dpython%2Dr"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on LinkedIn"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                                    <rect x="32" y="32" width="192" height="192" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="120" y1="112" x2="120" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <line x1="88" y1="112" x2="88" y2="176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <path d="M120,140a28,28,0,0,1,56,0v36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" />
+                                    <circle cx="88" cy="84" r="12" fill="currentColor" />
+                                </svg>
+                            </a>
+                            <a
+                                href="https://bsky.app/intent/compose?text=Python%20%26%20R%20in%20production%20%E2%80%94%20the%20API%20way%20https%3A%2F%2Fjosiah%2Ers%2Fposts%2Fpython%2Dr%2F%3Futm%5Fsource%3Dbluesky%26utm%5Fmedium%3Dsocial%26utm%5Fcampaign%3Dpython%2Dr"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on Bluesky"
+                                class="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <svg class="size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M3.468 1.948C5.303 3.325 7.276 6.118 8 7.616c.725-1.498 2.698-4.29 4.532-5.668C13.855.955 16 .186 16 2.632c0 .489-.28 4.105-.444 4.692-.572 2.04-2.653 2.561-4.504 2.246 3.236.551 4.06 2.375 2.281 4.2-3.376 3.464-4.852-.87-5.23-1.98-.07-.204-.103-.3-.103-.218 0-.081-.033.014-.102.218-.379 1.11-1.855 5.444-5.231 1.98-1.778-1.825-.955-3.65 2.28-4.2-1.85.315-3.932-.205-4.503-2.246C.28 6.737 0 3.12 0 2.632 0 .186 2.145.955 3.468 1.948" />
+                                </svg>
+                            </a>
+                            <button
+                                type="button"
+                                class="share-copy cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                                data-url="https://josiah.rs/posts/python-r/?utm_source=link&amp;utm_medium=share&amp;utm_campaign=python-r"
+                                aria-label="Copy link"
+                            >
+                                <svg class="copy-icon size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                </svg>
+                                <svg class="check-icon hidden size-[18px]" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="josi-prose"><div class="highlight">
+</div>
+<p>In my <a rel="external" href="https://josiahparry.com/post/2021-03-28-language-agnostic/">previous post</a> I discussed how we can alter the R &amp; Python story to be predicated on APIs as a way to bridge the language divide. The R &amp; Python love story feels almost like unrequited love <a rel="external" href="https://www.linkedin.com/in/katiemasiello/">(h/t)</a>. Much of the development towards integrating the two languages has been heavily focused on the R user experience. While the developments with respect to reticulate have been enormous and cannot go understated, it might be worthwhile exploring another way in which R &amp; Python and, for that matter, Python &amp; R can be utilized together.</p>
+<p>By shifting from language based tools that call the other language and translate their objects like reticulate and rpy2, to APIs we can develop robust <strong>language agnostic</strong> data science pipelines. I want to provide two motivating examples that explore the interplay between R &amp; Python.</p>
+<h2 id="calling-python-from-r-without-reticulate">Calling Python from R (without reticulate)</h2>
+<p>When we talk about R &amp; Python we typically are referring to reticulate, whether that be through python code chunks, the <a rel="external" href="https://tensorflow.rstudio.com/">{tensorflow}</a> package, or reticulate itself. However, as discussed in my previous post, another way that we can do this is via API. <a rel="external" href="https://flask.palletsprojects.com/en/1.1.x/">Flask</a> can be used to create RESTful APIs.</p>
+<p>On the RStudio Connect demo server there is a <a rel="external" href="https://colorado.rstudio.com/rsc/flask-stock-service/">Flask app</a> which provides historical stock prices for a few tickers. We can create a simple windowed summary visualization utilizing the Flask app, httr, dplyr, and ggplot2. Let's break this down. First we use the httr library to send an HTTP request to the Flask app.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-9 z-d-9">library</span><span>(</span><span>httr</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">library</span><span>(</span><span>tidyverse</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>flask_call</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">https://colorado.rstudio.com/rsc/flask-stock-service/stocks/AAPL/history</span><span class="z-l-5 z-d-7">&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>aapl</span><span class="z-l-2 z-d-5"> &lt;-</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> GET</span><span>(</span><span>flask_call</span><span>)</span><span class="z-l-2 z-d-5"> %&gt;%</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  content</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">as</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">text</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> encoding</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">utf-8</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5"> %&gt;%</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-13 z-d-15">  jsonlite</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">fromJSON</span><span>(</span><span>)</span><span class="z-l-2 z-d-5"> %&gt;%</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  as_tibble</span><span>(</span><span>)</span></span></code></pre>
+<p>By sending this HTTP request, we are then kicking off a Python process which returns our dataset. We can then use dplyr to aggregate our dataset as we normally would.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span>aapl_yearly</span><span class="z-l-2 z-d-5"> &lt;-</span><span> aapl</span><span class="z-l-2 z-d-5"> %&gt;%</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  group_by</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">year</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-13 z-d-15"> lubridate</span><span class="z-l-2 z-d-5">::</span><span class="z-l-3 z-l-i z-d-2 z-d-i">year</span><span>(</span><span>date</span><span>)</span><span>)</span><span class="z-l-2 z-d-5"> %&gt;%</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  summarise</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">avg_adj</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> mean</span><span>(</span><span>adjusted</span><span>)</span><span>)</span><span> </span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">head</span><span>(</span><span>aapl_yearly</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#&gt; # A tibble: 6 x 2</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#&gt;    year avg_adj</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#&gt;   &lt;dbl&gt;   &lt;dbl&gt;</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#&gt; 1  2010    24.9</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#&gt; 2  2011    34.8</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#&gt; 3  2012    56.1</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#&gt; 4  2013    53.1</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#&gt; 5  2014    84.3</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#&gt; 6  2015   113.</span></span></code></pre>
+<p>Finally we utilize ggplot2 to create the simple visualization.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">ggplot</span><span>(</span><span>aapl_yearly</span><span class="z-l-2 z-d-5">,</span><span class="z-l-3 z-l-i z-d-2 z-d-i"> aes</span><span>(</span><span>year</span><span class="z-l-2 z-d-5">,</span><span> avg_adj</span><span>)</span><span>)</span><span class="z-l-2 z-d-5"> +</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  geom_line</span><span>(</span><span>)</span><span class="z-l-2 z-d-5"> +</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  labs</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">title</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">AAPL stock growth</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> x</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-2 z-d-5">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> y</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-d-7">Average Adjusted</span><span class="z-l-5 z-d-7">&quot;</span><span>)</span><span class="z-l-2 z-d-5"> +</span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  scale_y_continuous</span><span>(</span><span class="z-l-14 z-l-i z-d-10 z-d-i">labels</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-13 z-d-15"> scales</span><span class="z-l-2 z-d-5">::</span><span>dollar</span><span>)</span><span class="z-l-2 z-d-5"> +</span><span> </span></span>
+<span class="giallo-l"><span class="z-l-3 z-l-i z-d-2 z-d-i">  theme_minimal</span><span>(</span><span>)</span></span></code></pre><div class="highlight">
+<img src="/post/2021-03-28-python-r_files/aapl-stock.png" width="80%" style="display: block; margin: auto;" />
+</div>
+<p>That was simple, right? In the above code chunks we utilized both R and python while only interacting and writing R code. That's the brilliance of this approach.</p>
+<h2 id="calling-r-from-python">Calling R from Python</h2>
+<p>The less often discussed part of this love story---hence unrequited love story---is how can Python users utilize R within their own workflows. Often machine learning engineers will use Python in combination with Scikit Learn to create their models. To illustrate how we can let both R and Python users shine I wanted to adapt the wonderful <a rel="external" href="https://solutions.rstudio.com/example/bike_predict/">Bike Prediction</a> example from the Solutions Engineering team at RStudio.</p>
+<div class="highlight">
+<img src="https://solutions.rstudio.com/example/images/bike-predict/bp-overview.png" width="85%" style="display: block; margin: auto;" />
+</div>
+<p>The Bike Prediction project is an example of orchestrating a number of data science artifacts into a holistic system on RStudio Connect that all work in unity. This example could just as well have been written entirely with Python. It could even be written as a combination of both R and Python. And that is what I'd like to illustrate.</p>
+<p>The bike prediction app utilizes a custom R package and the power of dbplyr to perform scheduled ETL jobs. It is effective, efficient, and already deployed. Say one has a colleague who would like to create a new machine learning model using the same data how can we enable them to do so? The example works within the context of its own R Markdown that retrains the model. Rather than making a one time export of the data from the ETL process, we can make the data available consistently through a RESTful API hosted <a rel="external" href="https://colorado.rstudio.com/rsc/bike-data-api/">here</a>.</p>
+<div class="highlight">
+<img src="https://user-images.githubusercontent.com/13534508/112771576-7c9a1200-8ffa-11eb-9be1-87a0a617ed23.png" width="80%" style="display: block; margin: auto;" />
+</div>
+<p>The training and testing data have been made available through a plumber API that is hosted on RStudio Connect. With the data being available through an API, all that is needed to interact with it is the <code>requests</code> library. Everything else is as one would anticipate!</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="python"><span class="giallo-l"><span class="z-l-9 z-d-9">import</span><span> requests</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">import</span><span> pandas</span><span class="z-l-9 z-d-9"> as</span><span> pd</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">from</span><span> xgboost</span><span class="z-l-9 z-d-9"> import</span><span> XGBRegressor</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-9">from</span><span> sklearn</span><span class="z-l-8 z-d-4">.</span><span>metrics</span><span class="z-l-9 z-d-9"> import</span><span> mean_squared_error</span></span></code></pre>
+<p>In the below code chunk we call the Plumber API using an HTTP request which kicks off an R process. That R process utilizes dbplyr and lubridate to extract and partition data for training and testing.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="python"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> Fetch data from Plumber API </span></span>
+<span class="giallo-l"><span>test_dat_raw</span><span class="z-l-2 z-d-5"> =</span><span> requests</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">get</span><span class="z-l-8 z-d-4">(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">https://colorado.rstudio.com/rsc/bike-data-api/testing-data</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span>test_dat</span><span class="z-l-2 z-d-5"> =</span><span> pd</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">read_json</span><span class="z-l-8 z-d-4">(</span><span>test_dat_raw</span><span class="z-l-8 z-d-4">.</span><span>text</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>train_dat_raw</span><span class="z-l-2 z-d-5"> =</span><span> requests</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">get</span><span class="z-l-8 z-d-4">(</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-d-7">https://colorado.rstudio.com/rsc/bike-data-api/training-data</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span>train_dat</span><span class="z-l-2 z-d-5"> =</span><span> pd</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">read_json</span><span class="z-l-8 z-d-4">(</span><span>train_dat_raw</span><span class="z-l-8 z-d-4">.</span><span>text</span><span class="z-l-8 z-d-4">)</span></span></code></pre>
+<p>Now that the data have been processed by R and loaded as a pandas dataframe the model training can continue as standard.</p>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="python"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> partition data and one hot encode day of week</span></span>
+<span class="giallo-l"><span>train_x</span><span class="z-l-2 z-d-5"> =</span><span> pd</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">concat</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">[</span><span class="z-l-14 z-l-i z-d-10 z-d-i">train_dat</span><span class="z-l-8 z-d-4">[</span><span class="z-l-8 z-d-4">[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-l-i z-d-7 z-d-i">hour</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-l-i z-d-7 z-d-i">month</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-l-i z-d-7 z-d-i">lat</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-l-i z-d-7 z-d-i">lon</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">]</span><span class="z-l-8 z-d-4">]</span><span class="z-l-8 z-d-4">,</span><span> pd</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">get_dummies</span><span class="z-l-8 z-d-4">(</span><span>train_dat</span><span class="z-l-8 z-d-4">.</span><span>dow</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">]</span><span class="z-l-8 z-d-4">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> axis</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-16 z-d-16"> 1</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span>train_y</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> train_dat</span><span class="z-l-8 z-d-4">[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-l-i z-d-7 z-d-i">n_bikes</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">]</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> instantiate xgb model object</span></span>
+<span class="giallo-l"><span>model</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-3 z-d-2"> XGBRegressor</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span> </span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> fit the model with the training data</span></span>
+<span class="giallo-l"><span>model</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">fit</span><span class="z-l-8 z-d-4">(</span><span>train_x</span><span class="z-l-8 z-d-4">,</span><span>train_y</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> predict the target on the test dataset</span></span>
+<span class="giallo-l"><span>test_dow</span><span class="z-l-2 z-d-5"> =</span><span> pd</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">get_dummies</span><span class="z-l-8 z-d-4">(</span><span>pd</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">Categorical</span><span class="z-l-8 z-d-4">(</span><span>test_dat</span><span class="z-l-8 z-d-4">.</span><span>dow</span><span class="z-l-8 z-d-4">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> categories</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-8 z-d-4"> [</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-5 z-d-7">Friday</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &#39;</span><span class="z-l-5 z-d-7">Monday</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &#39;</span><span class="z-l-5 z-d-7">Saturday</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &#39;</span><span class="z-l-5 z-d-7">Sunday</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &#39;</span><span class="z-l-5 z-d-7">Thursday</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &#39;</span><span class="z-l-5 z-d-7">Tuesday</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &#39;</span><span class="z-l-5 z-d-7">Wednesday</span><span class="z-l-5 z-d-7">&#39;</span><span class="z-l-8 z-d-4">]</span><span class="z-l-8 z-d-4">)</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span>test_x</span><span class="z-l-2 z-d-5"> =</span><span> pd</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">concat</span><span class="z-l-8 z-d-4">(</span><span class="z-l-8 z-d-4">[</span><span class="z-l-14 z-l-i z-d-10 z-d-i">test_dat</span><span class="z-l-8 z-d-4">[</span><span class="z-l-8 z-d-4">[</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-5 z-l-i z-d-7 z-d-i">hour</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-l-i z-d-7 z-d-i">month</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-l-i z-d-7 z-d-i">lat</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">,</span><span class="z-l-5 z-d-7"> &quot;</span><span class="z-l-5 z-l-i z-d-7 z-d-i">lon</span><span class="z-l-5 z-d-7">&quot;</span><span class="z-l-8 z-d-4">]</span><span class="z-l-8 z-d-4">]</span><span class="z-l-8 z-d-4">,</span><span> test_dow</span><span class="z-l-8 z-d-4">]</span><span class="z-l-8 z-d-4">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> axis</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-16 z-d-16"> 1</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span>test_y</span><span class="z-l-2 z-d-5"> =</span><span> test_dat</span><span class="z-l-8 z-d-4">.</span><span>n_bikes</span></span></code></pre><pre class="giallo z-l-code z-d-code" ><code data-lang="python"><span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> predict the target on the test dataset</span></span>
+<span class="giallo-l"><span>predict_test</span><span class="z-l-2 z-d-5"> =</span><span> model</span><span class="z-l-8 z-d-4">.</span><span class="z-l-3 z-d-2">predict</span><span class="z-l-8 z-d-4">(</span><span>test_x</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span> </span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#</span><span class="z-l-8 z-l-i z-d-4 z-d-i"> MSE on test dataset</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-2">mean_squared_error</span><span class="z-l-8 z-d-4">(</span><span>test_y</span><span class="z-l-8 z-d-4">,</span><span>predict_test</span><span class="z-l-8 z-d-4">,</span><span class="z-l-14 z-l-i z-d-10 z-d-i"> squared</span><span class="z-l-2 z-d-5"> =</span><span class="z-l-16 z-d-16"> False</span><span class="z-l-8 z-d-4">)</span></span>
+<span class="giallo-l"><span class="z-l-8 z-l-i z-d-4 z-d-i">#</span><span class="z-l-8 z-l-i z-d-4 z-d-i">&gt; 4.502217132673415</span></span></code></pre>
+<p>Through the API both R <em>and</em> Python were able to flourish all the while building extensible infrastructure that can be utilized beyond their own team. The API approach enables the R and Python user to extend their tools beyond their direct team without having to adopt a new toolkit.</p>
+<h2 id="adopting-apis-for-cross-language-collaboration">Adopting APIs for cross language collaboration</h2>
+<p>While data scientists may usually think of APIs as something that they use to interact with SaaS products or extract data, they are also a tool that can be utilized to build out the data science infrastructure of a team. Through Flask, Plumber, and other libraries that turn code into RESTful APIs, data scientists can bridge language divides with exceptional ease. I think we ought to begin to transition the ways in which we think about language divides. We ought to utilize the universal language of HTTP more thoroughly. By creating these APIs we not only can aid other data scientists, but entirely other teams. A React JS web development can then tap into your API to either serve up predictions, extract data, send files, or whatever else you can dream up. Let's not limit ourselves to one language. Let's build out APIs to enable all languages to thrive.</p>
+<p><em>Disclaimer: This is a personal opinion and not endorsed or published by RStudio. My statements represent no one but myself---sometimes not even that.</em></p>
+</div>
+        </article>
+    </div>
+</div>
+</main>
+
+        
+
+        <!-- Basecoat JS for interactive components -->
+        <script
+            src="https://josiah.rs/js/basecoat/basecoat.min.js"
+            defer
+        ></script>
+        <!-- Basecoat sidebar component -->
+        <script
+            src="https://josiah.rs/js/basecoat/sidebar.min.js"
+            defer
+        ></script>
+        <!-- Sidebar toggle for mobile -->
+        <script src="https://josiah.rs/js/sidebar-toggle.js" defer></script>
+        <!-- Custom tabs for panel-tabset -->
+        <script src="https://josiah.rs/js/tabs.js" defer></script>
+        <!-- Search functionality -->
+        <script src="https://josiah.rs/js/search.js" defer></script>
+        <script>
+            (() => {
+                const apply = (dark) => {
+                    document.documentElement.classList.toggle("dark", dark);
+
+                    // Toggle syntax highlighting themes via media attribute
+                    const darkSyntax = document.getElementById("syntax-dark");
+                    const lightSyntax = document.getElementById("syntax-light");
+                    if (darkSyntax && lightSyntax) {
+                        darkSyntax.media = dark ? "all" : "not all";
+                        lightSyntax.media = dark ? "not all" : "all";
+                    }
+
+                    try {
+                        localStorage.setItem(
+                            "themeMode",
+                            dark ? "dark" : "light",
+                        );
+                    } catch (_) {}
+                };
+
+                document.addEventListener("basecoat:theme", (event) => {
+                    const mode = event.detail?.mode;
+                    apply(
+                        mode === "dark"
+                            ? true
+                            : mode === "light"
+                              ? false
+                              : !document.documentElement.classList.contains(
+                                    "dark",
+                                ),
+                    );
+                });
+            })();
+        </script>
+        <!-- KaTeX auto-render -->
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+        ></script>
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });"
+        ></script>
+        
+<script src="https://josiah.rs/js/share-links.js" defer></script>
+
+    </body>
+</html>

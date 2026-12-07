@@ -1,0 +1,543 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - politics</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/politics/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2020-06-12T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/politics/atom.xml</id>
+    <entry xml:lang="en">
+        <title>The Red Queen Effect</title>
+        <published>2020-06-12T00:00:00+00:00</published>
+        <updated>2020-06-12T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/red-queen-effect/"/>
+        <id>https://josiah.rs/posts/red-queen-effect/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/red-queen-effect/">&lt;h1 id=&quot;the-red-queen-and-maintenance-of-state-and-society&quot;&gt;The Red Queen and maintenance of state and society&lt;/h1&gt;
+&lt;p&gt;It&#39;s Monday morning. You&#39;re back at work after a few days off. Your inbox is a lot more full than you hoped with 70 emails. Time to get reading and sending. It&#39;s been an hour and you&#39;ve read and sent at least 20 emails but your inbox is still at 70. You&#39;ve been working hard and yet it feels like you&#39;ve gone nowhere. This idea of working really hard but feeling like you&#39;ve gone nowhere is at the center of the &lt;a rel=&quot;external&quot; href=&quot;https://thedocs.worldbank.org/en/doc/322521530018291063-0050022018/original/AcemogluKenotte2PPT.pdf&quot;&gt;Red Queen Effect&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;There are a number of &quot;Red Queen Effect&quot;s in the scientific literature all of which are inspired from the Red Queen&#39;s race from Lewis Carrols&#39;s Through the Looking Glass.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&quot;Well, in our country,&quot; said Alice, still panting a little, &quot;you&#39;d generally get to somewhere else---if you run very fast for a long time, as we&#39;ve been doing.&quot;&lt;/p&gt;
+&lt;p&gt;&quot;A slow sort of country!&quot; said the Queen. &quot;Now, here, you see, it takes all the running you can do, to keep in the same place. If you want to get somewhere else, you must run at least twice as fast as that!&quot; &lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;Alice is running and running and getting nowhere. Much like how as you read emails you get new ones. Daron Acemoglu and James A. Robinson adapt this concept to the evolution of states and connect it to their idea of the &lt;a rel=&quot;external&quot; href=&quot;https://www.penguinrandomhouse.com/books/555400/the-narrow-corridor-by-daron-acemoglu-and-james-a-robinson/&quot;&gt;&lt;em&gt;Narrow Corridor&lt;/em&gt;&lt;/a&gt;. The path to a &quot;successful&quot; society is a race between the power of the people and the power of the state. States in which the pace of growth in both the peoples&#39; power and the power / ability of the state are similar often produce more liberal (in the sense of liberty) nations.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://pbs.twimg.com/media/EF9NLixXkAAX226.jpg&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;This graphic is meant to illustrate this race. Getting into the corridor is a game of chase between the power of the state and society. Keeping the balance is delicate act---one that no nation has perfected---which requires society to check the power of the state and the state to provide checks to society. They &lt;a rel=&quot;external&quot; href=&quot;http://pubdocs.worldbank.org/en/322521530018291063/Acemoglu-Kenotte-2-PPT.pdf&quot;&gt;define&lt;/a&gt; the Red Queen as&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&quot;The process of competition, struggle and cooperation between state and society&quot;&lt;/p&gt;
+&lt;/blockquote&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>∑ { my parts }</title>
+        <published>2019-08-04T00:00:00+00:00</published>
+        <updated>2019-08-04T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/my-parts/"/>
+        <id>https://josiah.rs/posts/my-parts/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/my-parts/">&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/library.html&#39;&gt;library&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;&lt;a href=&#39;https://tidyverse.tidyverse.org&#39;&gt;tidyverse&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nv&#39;&gt;terrorists&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;readr&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;::&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://readr.tidyverse.org/reference/read_delim.html&#39;&gt;read_csv&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;https://docs.google.com/spreadsheets/d/e/2PACX-1vSqNhpFX_69klKgJCVobc3fjHYVE9pNosrDi9h6irLlCtSSLpR704iu9VqI7CxdRi0iKt3p1FDYbu8Y/pub?gid=956062857&amp;amp;single=true&amp;amp;output=csv&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;img src=&quot;figs/unnamed-chunk-18-1.png&quot; width=&quot;700px&quot; style=&quot;display: block; margin: auto;&quot; /&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;terrorist_by_race&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;# A tibble: 7 × 6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   race                n fatalities injured total_victims   `%`&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;chr&amp;gt;&lt;/span&gt;           &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;int&amp;gt;&lt;/span&gt;      &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;   &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;         &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt; &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;1&lt;/span&gt; white              63        554    &lt;span style=&#39;text-decoration: underline;&#39;&gt;1&lt;/span&gt;067          &lt;span style=&#39;text-decoration: underline;&#39;&gt;1&lt;/span&gt;621 69.3 &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;2&lt;/span&gt; other               5         90     115           205  8.77&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;3&lt;/span&gt; black              19        108      89           197  8.43&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;4&lt;/span&gt; asian               8         77      33           110  4.70&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;5&lt;/span&gt; unclear             6         40      61           101  4.32&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;6&lt;/span&gt; latino             10         44      33            77  3.29&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;7&lt;/span&gt; native american     3         19       8            27  1.15&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;img src=&quot;figs/unnamed-chunk-21-1.png&quot; width=&quot;700px&quot; style=&quot;display: block; margin: auto;&quot; /&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;terrorist_by_gender&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;# A tibble: 3 × 6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   gender            n fatalities injured total_victims    `%`&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;chr&amp;gt;&lt;/span&gt;         &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;int&amp;gt;&lt;/span&gt;      &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;   &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;         &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;  &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;1&lt;/span&gt; male            110        903    &lt;span style=&#39;text-decoration: underline;&#39;&gt;1&lt;/span&gt;380          &lt;span style=&#39;text-decoration: underline;&#39;&gt;2&lt;/span&gt;283 97.6  &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;2&lt;/span&gt; male &amp;amp; female     1         14      21            35  1.50 &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;3&lt;/span&gt; female            3         15       5            20  0.855&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;terrorist&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/c.html&#39;&gt;c&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;angry&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;white&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;male&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;nv&#39;&gt;my_parts&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/c.html&#39;&gt;c&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;angry&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;white&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;male&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;my_parts&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;==&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;terrorist&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] TRUE TRUE TRUE&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;`I am`&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;gt;&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/sum.html&#39;&gt;sum&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;my_parts&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] TRUE&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;`I am`&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;==&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/sum.html&#39;&gt;sum&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;terrorist&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;kc&#39;&gt;FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;white_males&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/filter.html&#39;&gt;filter&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;terrorists&lt;/span&gt;,
+                      &lt;span class=&#39;nv&#39;&gt;race&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;==&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;white&quot;&lt;/span&gt;,
+                      &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/chartr.html&#39;&gt;tolower&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;gender&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;==&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;male&quot;&lt;/span&gt;,
+                      &lt;span class=&#39;o&#39;&gt;!&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/NA.html&#39;&gt;is.na&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;name&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/pull.html&#39;&gt;pull&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;white_males&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;name&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [1] &quot;Jordan Witmer&quot;             &quot;Zephen A. Xaver&quot;           &quot;Robert D. Bowers&quot;         &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [4] &quot;Jarrod W. Ramos&quot;           &quot;Dimitrios Pagourtzis&quot;      &quot;Travis Reinking&quot;          &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [7] &quot;Nikolas J. Cruz&quot;           &quot;Timothy O&#39;Brien Smith&quot;     &quot;Kevin Janson Neal&quot;        &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [10] &quot;Devin Patrick Kelley&quot;      &quot;Scott Allen Ostrem&quot;        &quot;Stephen Craig Paddock&quot;    &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [13] &quot;Randy Stair&quot;               &quot;Thomas Hartless&quot;           &quot;Jason B. Dalton&quot;          &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [16] &quot;Robert Lewis Dear&quot;         &quot;Noah Harpham&quot;              &quot;Dylann Storm Roof&quot;        &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [19] &quot;Elliot Rodger&quot;             &quot;John Zawahri&quot;              &quot;Kurt Myers&quot;               &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [22] &quot;Adam Lanza&quot;                &quot;Andrew Engeldinger&quot;        &quot;Wade Michael Page&quot;        &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [25] &quot;James Holmes&quot;              &quot;Ian Stawicki&quot;              &quot;Scott Evans Dekraai&quot;      &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [28] &quot;Jared Loughner&quot;            &quot;Robert Stewart&quot;            &quot;Wesley Neal Higdon&quot;       &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [31] &quot;Steven Kazmierczak&quot;        &quot;Robert A. Hawkins&quot;         &quot;Tyler Peterson&quot;           &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [34] &quot;Sulejman Talović\u0087&quot;    &quot;Charles Carl Roberts&quot;      &quot;Kyle Aaron Huff&quot;          &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [37] &quot;Terry Michael Ratzmann&quot;    &quot;Nathan Gale&quot;               &quot;Douglas Williams&quot;         &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [40] &quot;Michael McDermott&quot;         &quot;Larry Gene Ashbrook&quot;       &quot;Day trader Mark O. Barton&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [43] &quot;Eric Harris&quot;               &quot;Kipland P. Kinkel&quot;         &quot;Mitchell Scott Johnson&quot;   &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [46] &quot;Matthew Beck&quot;              &quot;Dean Allen Mellberg&quot;       &quot;Kenneth Junior French&quot;    &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [49] &quot;Gian Luigi Ferri&quot;          &quot;John T. Miller&quot;            &quot;Eric Houston&quot;             &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [52] &quot;Thomas McIlvane&quot;           &quot;George Hennard&quot;            &quot;Joseph T. Wesbecker&quot;      &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [55] &quot;Patrick Purdy&quot;             &quot;Richard Farley&quot;            &quot;William Cruse&quot;            &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [58] &quot;Patrick Sherrill&quot;          &quot;James Oliver Huberty&quot;      &quot;Abdelkrim Belachheb&quot;      &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [61] &quot;Carl Robert Brown&quot;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;am_i&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;kr&#39;&gt;function&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;terrorist&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;#123;&lt;/span&gt;
+  &lt;span class=&#39;nv&#39;&gt;msg&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/paste.html&#39;&gt;paste&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;am i ==&quot;&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;terrorist&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/print.html&#39;&gt;print&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;msg&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/print.html&#39;&gt;print&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;`am i`&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;==&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;terrorist&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;o&#39;&gt;&amp;#125;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/pull.html&#39;&gt;pull&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;white_males&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;name&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://purrr.tidyverse.org/reference/map.html&#39;&gt;walk&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;~&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;am_i&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;.&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Jordan Witmer&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Zephen A. Xaver&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Robert D. Bowers&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Jarrod W. Ramos&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Dimitrios Pagourtzis&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Travis Reinking&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Nikolas J. Cruz&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Timothy O&#39;Brien Smith&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Kevin Janson Neal&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Devin Patrick Kelley&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Scott Allen Ostrem&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Stephen Craig Paddock&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Randy Stair&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Thomas Hartless&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Jason B. Dalton&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Robert Lewis Dear&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Noah Harpham&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Dylann Storm Roof&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Elliot Rodger&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == John Zawahri&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Kurt Myers&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Adam Lanza&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Andrew Engeldinger&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Wade Michael Page&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == James Holmes&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Ian Stawicki&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Scott Evans Dekraai&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Jared Loughner&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Robert Stewart&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Wesley Neal Higdon&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Steven Kazmierczak&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Robert A. Hawkins&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Tyler Peterson&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Sulejman Talović\u0087&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Charles Carl Roberts&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Kyle Aaron Huff&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Terry Michael Ratzmann&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Nathan Gale&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Douglas Williams&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Michael McDermott&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Larry Gene Ashbrook&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Day trader Mark O. Barton&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Eric Harris&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Kipland P. Kinkel&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Mitchell Scott Johnson&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Matthew Beck&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Dean Allen Mellberg&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Kenneth Junior French&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Gian Luigi Ferri&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == John T. Miller&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Eric Houston&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Thomas McIlvane&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == George Hennard&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Joseph T. Wesbecker&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Patrick Purdy&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Richard Farley&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == William Cruse&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Patrick Sherrill&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == James Oliver Huberty&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Abdelkrim Belachheb&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] &quot;`am i` == Carl Robert Brown&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [1] FALSE&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;`I am`&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;gt;&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/sum.html&#39;&gt;sum&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;my_parts&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Web-scraping for Campaigns</title>
+        <published>2019-06-11T00:00:00+00:00</published>
+        <updated>2019-06-11T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/scraping-4-campaigns/"/>
+        <id>https://josiah.rs/posts/scraping-4-campaigns/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/scraping-4-campaigns/">&lt;p&gt;Note: 2022-11-14 I&#39;m migrating my website and this can no longer be reproduced. This blog post is based on the short guide I wrote back in 2019. &lt;a rel=&quot;external&quot; href=&quot;https://r4campaigns.netlify.app/&quot;&gt;Please see the old bookdown here&lt;/a&gt;.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;As the primaries approach, I am experiencing a mix of angst, FOMO, and excitement. One of my largest concerns is that progressive campaigns are stuck in a sort of antiquated but nonetheless entrenched workflow. Google Sheets reign in metric reporting. Here I want to present one use case (of a few more to come) where R can be leveraged by your data team.&lt;/p&gt;
+&lt;p&gt;In this post I show you how to scrape the most recent polling data from FiveThirtyEight. FiveThirtyEight aggregates this data in an available way. This can allow you as a Data Manager to provide a useful report to your Media Manager.&lt;/p&gt;
+&lt;p&gt;As always, please feel free to contact me on Twitter &lt;a rel=&quot;external&quot; href=&quot;https://twitter.com/josiahparry&quot;&gt;@josiahparry&lt;/a&gt; if you have any questions or want to discuss this further.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h1 id=&quot;polling-use-case&quot;&gt;Polling use case&lt;/h1&gt;
+&lt;p&gt;A very important metric to keep track of is how your candidate is polling. Are they gaining a lead in the polls or falling behind? This data is often reported via traditional news organizations or some other mediums. The supposed demi-God and mythical pollster Nate Silver&#39;s organization FiveThirtyEight does a wonderful job aggregating polls. Their page &lt;a rel=&quot;external&quot; href=&quot;https://projects.fivethirtyeight.com/2020-primaries/democratic/national/&quot;&gt;National 2020 Democratic Presidential Primary Polls&lt;/a&gt; has a table of the most recent polls from many different pollsters.&lt;/p&gt;
+&lt;p&gt;In this use case we will acquire this data by web scraping using &lt;code&gt;rvest&lt;/code&gt;. We will also go over ways to programatically save polls results to a text file. Saving polling results can allow you present a long term view of your candidate&#39;s growth during the quarter.&lt;/p&gt;
+&lt;h2 id=&quot;understanding-rvest&quot;&gt;Understanding &lt;code&gt;rvest&lt;/code&gt;&lt;/h2&gt;
+&lt;p&gt;This use case will provide a cursory overview of the package &lt;code&gt;rvest&lt;/code&gt;. To learn more go &lt;a rel=&quot;external&quot; href=&quot;http://rvest.tidyverse.org/&quot;&gt;here&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Web scraping is the process of extracting data from a website. Websites are written in HTML and CSS. There are a few aspects of these languages that are used in web scraping that is important to know. HTML is written in a series of what are call tags. A tag is a set of characters wrapped in angle brackets---i.e. &lt;code&gt;&amp;lt;img&amp;gt;&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;With CSS (cascading style sheets), web developers can give unique identifiers to a tag. Classes can also be assigned to a tag. Think of these as group. With web scraping we can specify a particular part of a website by it&#39;s HTML tag and perhaps it&#39;s class or ID. &lt;code&gt;rvest&lt;/code&gt; provides a large set of functions to make this simpler.&lt;/p&gt;
+&lt;h2 id=&quot;example&quot;&gt;Example&lt;/h2&gt;
+&lt;p&gt;For this example we will be scraping FiveThirtyEight&#39;s aggregated poll table. The table can be found at &lt;a rel=&quot;external&quot; href=&quot;https://projects.fivethirtyeight.com/2020-primaries/democratic/national/&quot;&gt;https://projects.fivethirtyeight.com/2020-primaries/democratic/national/&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Before we begin, we must always prepare our workspace. Mise en place.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/library.html&#39;&gt;library&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;&lt;a href=&#39;https://rvest.tidyverse.org/&#39;&gt;rvest&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/library.html&#39;&gt;library&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;&lt;a href=&#39;https://tidyverse.tidyverse.org&#39;&gt;tidyverse&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;The first thing we will have to do is specify what page we will be scraping from. &lt;a rel=&quot;external&quot; href=&quot;https://rvest.tidyverse.org/reference/rename.html&quot;&gt;&lt;code&gt;html_session()&lt;/code&gt;&lt;/a&gt; will simulate a session in an html browser. By providing a URL to &lt;a rel=&quot;external&quot; href=&quot;https://rvest.tidyverse.org/reference/rename.html&quot;&gt;&lt;code&gt;html_session()&lt;/code&gt;&lt;/a&gt; we will then be able to access the underlying code of that page. Create an object called &lt;code&gt;session&lt;/code&gt; by providing the FiveThirtyEight URL to &lt;a rel=&quot;external&quot; href=&quot;https://rvest.tidyverse.org/reference/rename.html&quot;&gt;&lt;code&gt;html_session()&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;session&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rvest.tidyverse.org/reference/rename.html&#39;&gt;html_session&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;https://projects.fivethirtyeight.com/2020-primaries/democratic/national/&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;The next and most important step is to identify which piece of HTML code contains the table. The easiest way to do this is to open up the webpage in Chrome and open up the Inspect Elements view (on Mac - ⌘ + Shift + C). Now that this is open, click the select element button at the top left corner of the inspection pane. Now hover over the table.&lt;/p&gt;
+&lt;p&gt;You will see that the HTML element is highlighted. We can see that it is a &lt;code&gt;table&lt;/code&gt; tag. Additionally we see that there are two different classes &lt;code&gt;polls-table&lt;/code&gt; and &lt;code&gt;tracker&lt;/code&gt;. To specify a class we put a preceding &lt;code&gt;.&lt;/code&gt; to the class name---i.e. &lt;code&gt;.class-name&lt;/code&gt;. If there are multiple classes we just append the second class name to it---i.e. &lt;code&gt;.first-class.second-class&lt;/code&gt;. Be aware that these selectors can be quite finicky and be a bit difficult to figure out. You might need to do some googling or playing around with the selector.&lt;/p&gt;
+&lt;p&gt;To actually access the content of this HTML element, we must specify the element using the proper selector. &lt;a rel=&quot;external&quot; href=&quot;https://rvest.tidyverse.org/reference/rename.html&quot;&gt;&lt;code&gt;html_node()&lt;/code&gt;&lt;/a&gt; will be used to do this. Provide the html session and the CSS selector to &lt;a rel=&quot;external&quot; href=&quot;https://rvest.tidyverse.org/reference/rename.html&quot;&gt;&lt;code&gt;html_node()&lt;/code&gt;&lt;/a&gt; to extract the HTML element.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;session&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rvest.tidyverse.org/reference/rename.html&#39;&gt;html_node&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;.polls-table.tracker&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;Here we see that this returns on object of class &lt;code&gt;xml_node&lt;/code&gt;. This object returns some HTML code but it is still not entirely workable. Since this is an HTML table we want to extract we can use the handy &lt;a rel=&quot;external&quot; href=&quot;https://rvest.tidyverse.org/reference/html_table.html&quot;&gt;&lt;code&gt;html_table()&lt;/code&gt;&lt;/a&gt;. Note that if this wasn&#39;t a table but rather text, you can use &lt;a rel=&quot;external&quot; href=&quot;https://rvest.tidyverse.org/reference/html_text.html&quot;&gt;&lt;code&gt;html_text()&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;session&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rvest.tidyverse.org/reference/rename.html&#39;&gt;html_node&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;.polls-table.tracker&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rvest.tidyverse.org/reference/html_table.html&#39;&gt;html_table&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;Take note of the extremely informative error. It appears we might have to deal with mismatching columns.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;session&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rvest.tidyverse.org/reference/rename.html&#39;&gt;html_node&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;.polls-table.tracker&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rvest.tidyverse.org/reference/html_table.html&#39;&gt;html_table&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;fill &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;kc&#39;&gt;TRUE&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/utils/head.html&#39;&gt;head&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;This is much better! But based on visual inspection the column headers are not properly matched. There are a few things that need to be sorted out: there are two date columns, there are commas and percents where numeric columns should be, the column headers are a little messy, and the table isn&#39;t a tibble (this is just personal preference).&lt;/p&gt;
+&lt;p&gt;We will handle the final two issues first as they are easiest to deal with. The function &lt;a rel=&quot;external&quot; href=&quot;https://rdrr.io/pkg/janitor/man/clean_names.html&quot;&gt;&lt;code&gt;clean_names()&lt;/code&gt;&lt;/a&gt; from &lt;code&gt;janitor&lt;/code&gt; will handle the column headers, and &lt;a rel=&quot;external&quot; href=&quot;https://tibble.tidyverse.org/reference/as_tibble.html&quot;&gt;&lt;code&gt;as_tibble()&lt;/code&gt;&lt;/a&gt; will coerce the data.frame into a proper tibble. Save this semi-clean tibble into an object called &lt;code&gt;polls&lt;/code&gt;.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;polls&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;session&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rvest.tidyverse.org/reference/rename.html&#39;&gt;html_node&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;.polls-table.tracker&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rvest.tidyverse.org/reference/html_table.html&#39;&gt;html_table&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;fill &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;kc&#39;&gt;TRUE&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;janitor&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;::&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/pkg/janitor/man/clean_names.html&#39;&gt;clean_names&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://tibble.tidyverse.org/reference/as_tibble.html&#39;&gt;as_tibble&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nv&#39;&gt;polls&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;We want to shift over the column names to the right just once. Unfortunately there is no elegant way to do this (that I am aware of). We can see that the first column is completely useless so that can be removed. Once that column is removed we can reset the names this way they will be well aligned.&lt;/p&gt;
+&lt;p&gt;We will start by creating a vector of the original column names.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;col_names&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/names.html&#39;&gt;names&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;polls&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;nv&#39;&gt;col_names&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;Unfortunately this also presents another issue. Once a column is deselected, there will be one more column name than column. So we will need to select all but the last element of the original names. We will create a vector called &lt;code&gt;new_names&lt;/code&gt;.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;c&#39;&gt;# identify the integer number of the last column&lt;/span&gt;
+&lt;span class=&#39;nv&#39;&gt;last_col&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/length.html&#39;&gt;length&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;col_names&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt; &lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;
+
+&lt;span class=&#39;c&#39;&gt;# create a vector which will be used for the new names&lt;/span&gt;
+&lt;span class=&#39;nv&#39;&gt;new_names&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;col_names&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;:&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;last_col&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;Now we can try implementing the hacky solution. Here we will deselect the first column and reset the names using &lt;a rel=&quot;external&quot; href=&quot;https://rdrr.io/r/stats/setNames.html&quot;&gt;&lt;code&gt;setNames()&lt;/code&gt;&lt;/a&gt;. Following, we will use the &lt;a rel=&quot;external&quot; href=&quot;https://dplyr.tidyverse.org/reference/mutate_all.html&quot;&gt;&lt;code&gt;mutate_at()&lt;/code&gt;&lt;/a&gt; variant to remove the percent sign from every candidate column and coerce them into integer columns. Here we will specify which variables to &lt;em&gt;not&lt;/em&gt; mutate at within &lt;a rel=&quot;external&quot; href=&quot;https://ggplot2.tidyverse.org/reference/vars.html&quot;&gt;&lt;code&gt;vars()&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;polls&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/select.html&#39;&gt;select&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt;  
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/stats/setNames.html&#39;&gt;setNames&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;new_names&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/select.html&#39;&gt;select&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/mutate_all.html&#39;&gt;mutate_at&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/vars.html&#39;&gt;vars&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/c.html&#39;&gt;c&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;dates&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;pollster&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;sample&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;sample_2&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;, 
+            &lt;span class=&#39;o&#39;&gt;~&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/integer.html&#39;&gt;as.integer&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://stringr.tidyverse.org/reference/str_remove.html&#39;&gt;str_remove&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;.&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;%&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;Now we must tidy the data. We will use &lt;a rel=&quot;external&quot; href=&quot;https://tidyr.tidyverse.org/reference/gather.html&quot;&gt;&lt;code&gt;tidyr::gather()&lt;/code&gt;&lt;/a&gt; to transform the data from wide to long. In short, gather takes the column headers (the &lt;code&gt;key&lt;/code&gt; argument) and creates a new variable from the values of the columns (the &lt;code&gt;value&lt;/code&gt; argument). In this case, we will create a new column called &lt;code&gt;candidate&lt;/code&gt; from the column headers and a second column called &lt;code&gt;points&lt;/code&gt; which are a candidates polling percentage. Next we deselect any columns that we do not want to be gathered.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;polls&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/select.html&#39;&gt;select&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/stats/setNames.html&#39;&gt;setNames&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;new_names&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/select.html&#39;&gt;select&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/mutate_all.html&#39;&gt;mutate_at&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/vars.html&#39;&gt;vars&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/c.html&#39;&gt;c&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;dates&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;pollster&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;sample&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;sample_2&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;,
+            &lt;span class=&#39;o&#39;&gt;~&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/integer.html&#39;&gt;as.integer&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://stringr.tidyverse.org/reference/str_remove.html&#39;&gt;str_remove&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;.&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;%&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://tidyr.tidyverse.org/reference/gather.html&#39;&gt;gather&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;candidate&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;points&lt;/span&gt;, &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;, &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;pollster&lt;/span&gt;, &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;sample&lt;/span&gt;, &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;sample_2&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;There are a few more house-keeping things that need to be done to improve this data set. &lt;code&gt;sample_2&lt;/code&gt; is rather uninformative. On the FiveThirtyEight website there is a key which describes what these values represent (&lt;code&gt;A = ADULTS, RV = REGISTERED VOTERS, V = VOTERS, LV = LIKELY VOTERS&lt;/code&gt;). This should be specified in our data set. In addition the &lt;code&gt;sample&lt;/code&gt; column ought to be cast into an integer column. And finally, those messy dates will need to be cleaned. My approach to this requires creating a function to handle this cleaning. First, the simple stuff.&lt;/p&gt;
+&lt;p&gt;To do the first two above steps, we will continue our function chain and save it to a new variable &lt;code&gt;polls_tidy&lt;/code&gt;.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;polls_tidy&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;polls&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/select.html&#39;&gt;select&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/stats/setNames.html&#39;&gt;setNames&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;new_names&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/select.html&#39;&gt;select&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/mutate_all.html&#39;&gt;mutate_at&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/vars.html&#39;&gt;vars&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/c.html&#39;&gt;c&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;dates&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;pollster&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;sample&quot;&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;sample_2&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;, 
+            &lt;span class=&#39;o&#39;&gt;~&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/integer.html&#39;&gt;as.integer&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://stringr.tidyverse.org/reference/str_remove.html&#39;&gt;str_remove&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;.&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;%&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://tidyr.tidyverse.org/reference/gather.html&#39;&gt;gather&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;candidate&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;points&lt;/span&gt;, &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;, &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;pollster&lt;/span&gt;, &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;sample&lt;/span&gt;, &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;sample_2&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/mutate.html&#39;&gt;mutate&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;sample_2 &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/case_when.html&#39;&gt;case_when&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;
+    &lt;span class=&#39;nv&#39;&gt;sample_2&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;==&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;RV&quot;&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;~&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;Registered Voters&quot;&lt;/span&gt;,
+    &lt;span class=&#39;nv&#39;&gt;sample_2&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;==&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;LV&quot;&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;~&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;Likely Voters&quot;&lt;/span&gt;,
+    &lt;span class=&#39;nv&#39;&gt;sample_2&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;==&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;A&quot;&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;~&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;Adults&quot;&lt;/span&gt;,
+    &lt;span class=&#39;nv&#39;&gt;sample_2&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;==&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;V&quot;&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;~&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;Voters&quot;&lt;/span&gt;
+  &lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;,
+  sample &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/integer.html&#39;&gt;as.integer&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://stringr.tidyverse.org/reference/str_remove.html&#39;&gt;str_remove&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;sample&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;,&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nv&#39;&gt;polls_tidy&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;h3 id=&quot;date-cleaning&quot;&gt;Date cleaning&lt;/h3&gt;
+&lt;p&gt;Next we must work to clean the date field. I find that when working with a messy column, creating a single function which handles the cleaning is one of the most effective approaches. Here we will create a function which takes a value provided from the &lt;code&gt;dates&lt;/code&gt; field and return a cleaned date. There are two unique cases I identified. There are poll dates which occurred during a single month, or a poll that spanned two months. The dates are separated by a single hyphen &lt;code&gt;-&lt;/code&gt;. If we split the date at &lt;code&gt;-&lt;/code&gt; we will either receive two elements with a month indicated or one month with a day and a day number. In the latter case we will have to carry over the month. Then the year can be appended to it and parsed as a date using the &lt;code&gt;lubridate&lt;/code&gt; package. For more on &lt;code&gt;lubridate&lt;/code&gt; visit &lt;a rel=&quot;external&quot; href=&quot;https://lubridate.tidyverse.org/&quot;&gt;here&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;The function will only return one date at a time. The two arguments will be &lt;code&gt;date&lt;/code&gt; and &lt;code&gt;.return&lt;/code&gt; to indicate whether the first or second date should be provided. The internals of this function rely heavily on the &lt;code&gt;stringr&lt;/code&gt; package (see R for Data Science &lt;a rel=&quot;external&quot; href=&quot;https://r4ds.had.co.nz/strings.html&quot;&gt;Chapter 14&lt;/a&gt;). &lt;a rel=&quot;external&quot; href=&quot;https://rdrr.io/r/base/switch.html&quot;&gt;&lt;code&gt;switch()&lt;/code&gt;&lt;/a&gt; at the end of the function determines which date should be returned (see Advanced R &lt;a rel=&quot;external&quot; href=&quot;https://adv-r.hadley.nz/control-flow.html&quot;&gt;Chapter 5&lt;/a&gt;).&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;clean_date&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;kr&#39;&gt;function&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;date&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;.return&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;first&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;#123;&lt;/span&gt;
+  &lt;span class=&#39;c&#39;&gt;# take date and split at the comma to get the year and the month-day combo&lt;/span&gt;
+  &lt;span class=&#39;nv&#39;&gt;date_split&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://stringr.tidyverse.org/reference/str_split.html&#39;&gt;str_split&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;date&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;,&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+    &lt;span class=&#39;c&#39;&gt;# remove from list / coerce to vector&lt;/span&gt;
+    &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/unlist.html&#39;&gt;unlist&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+    &lt;span class=&#39;c&#39;&gt;# remove extra white space&lt;/span&gt;
+    &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://stringr.tidyverse.org/reference/str_trim.html&#39;&gt;str_trim&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+  
+  &lt;span class=&#39;c&#39;&gt;# extract the year&lt;/span&gt;
+  &lt;span class=&#39;nv&#39;&gt;date_year&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;date_split&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;2&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;
+  
+  &lt;span class=&#39;c&#39;&gt;# split the month day portion and coerce to vector&lt;/span&gt;
+  &lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/unlist.html&#39;&gt;unlist&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://stringr.tidyverse.org/reference/str_split.html&#39;&gt;str_split&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;date_split&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;,  &lt;span class=&#39;s&#39;&gt;&quot;-&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+  
+  &lt;span class=&#39;c&#39;&gt;# paste the month day and year together then parse as date using `mdy()`&lt;/span&gt;
+  &lt;span class=&#39;nv&#39;&gt;first_date&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/paste.html&#39;&gt;paste&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;date_year&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+    &lt;span class=&#39;nf&#39;&gt;lubridate&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;::&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://lubridate.tidyverse.org/reference/ymd.html&#39;&gt;mdy&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+  
+  &lt;span class=&#39;nv&#39;&gt;second_date&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/ifelse.html&#39;&gt;ifelse&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;!&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://stringr.tidyverse.org/reference/str_detect.html&#39;&gt;str_detect&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;2&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;[A-z]+&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;,
+                        yes &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/paste.html&#39;&gt;paste&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://stringr.tidyverse.org/reference/str_extract.html&#39;&gt;str_extract&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;[A-z]+&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;, 
+                              &lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;2&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;, 
+                              &lt;span class=&#39;nv&#39;&gt;date_year&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;, 
+                        no &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/paste.html&#39;&gt;paste&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;2&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;date_year&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+    &lt;span class=&#39;nf&#39;&gt;lubridate&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;::&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://lubridate.tidyverse.org/reference/ymd.html&#39;&gt;mdy&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+  
+  &lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/switch.html&#39;&gt;switch&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;.return&lt;/span&gt;, 
+         first &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/function.html&#39;&gt;return&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;first_date&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;,
+         second &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/function.html&#39;&gt;return&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;second_date&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+         &lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+  
+&lt;span class=&#39;o&#39;&gt;&amp;#125;&lt;/span&gt;
+
+&lt;span class=&#39;c&#39;&gt;# test on a date&lt;/span&gt;
+&lt;span class=&#39;nf&#39;&gt;clean_date&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;polls_tidy&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;$&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;10&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;, .return &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;first&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;nf&#39;&gt;clean_date&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;polls_tidy&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;$&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;10&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;, .return &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;second&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;We can use this new function to create two new columns &lt;code&gt;poll_start&lt;/code&gt; and &lt;code&gt;poll_end&lt;/code&gt; using &lt;a rel=&quot;external&quot; href=&quot;https://dplyr.tidyverse.org/reference/mutate.html&quot;&gt;&lt;code&gt;mutate()&lt;/code&gt;&lt;/a&gt;. Following this we can deselect the original &lt;code&gt;dates&lt;/code&gt; column, remove any observations missing a &lt;code&gt;points&lt;/code&gt; value, remove duplicates using &lt;a rel=&quot;external&quot; href=&quot;https://dplyr.tidyverse.org/reference/distinct.html&quot;&gt;&lt;code&gt;distinct()&lt;/code&gt;&lt;/a&gt;, and save this to &lt;code&gt;polls_clean&lt;/code&gt;.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;polls_clean&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;polls_tidy&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/mutate.html&#39;&gt;mutate&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;poll_start &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;clean_date&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;first&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;,
+         poll_end &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;clean_date&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;second&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/select.html&#39;&gt;select&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;dates&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/filter.html&#39;&gt;filter&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;!&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/NA.html&#39;&gt;is.na&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;points&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/distinct.html&#39;&gt;distinct&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nv&#39;&gt;polls_clean&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;h3 id=&quot;visualization&quot;&gt;Visualization&lt;/h3&gt;
+&lt;p&gt;The cleaned data can be aggregated and visualized.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;avg_polls&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;polls_clean&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/group_by.html&#39;&gt;group_by&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;candidate&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/summarise.html&#39;&gt;summarise&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;avg_points &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/mean.html&#39;&gt;mean&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;points&lt;/span&gt;, na.rm &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;kc&#39;&gt;TRUE&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;,
+            min_points &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/Extremes.html&#39;&gt;min&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;points&lt;/span&gt;, na.rm &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;kc&#39;&gt;TRUE&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;,
+            max_points &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/Extremes.html&#39;&gt;max&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;points&lt;/span&gt;, na.rm &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;kc&#39;&gt;TRUE&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;,
+            n_polls &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/context.html&#39;&gt;n&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/sum.html&#39;&gt;sum&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/NA.html&#39;&gt;is.na&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;points&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;# identify how many polls candidate is in&lt;/span&gt;
+  &lt;span class=&#39;c&#39;&gt;# remove candidates who appear in 50 or fewer polls: i.e. HRC&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/filter.html&#39;&gt;filter&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;n_polls&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;gt;&lt;/span&gt; &lt;span class=&#39;m&#39;&gt;50&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/arrange.html&#39;&gt;arrange&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;-&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;avg_points&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nv&#39;&gt;avg_polls&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;avg_polls&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/mutate.html&#39;&gt;mutate&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;candidate &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://forcats.tidyverse.org/reference/fct_reorder.html&#39;&gt;fct_reorder&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;candidate&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;avg_points&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/ggplot.html&#39;&gt;ggplot&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/aes.html&#39;&gt;aes&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;candidate&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;avg_points&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;+&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/geom_bar.html&#39;&gt;geom_col&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;+&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/ggtheme.html&#39;&gt;theme_minimal&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;+&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/coord_flip.html&#39;&gt;coord_flip&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;+&lt;/span&gt;
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://ggplot2.tidyverse.org/reference/labs.html&#39;&gt;labs&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;title &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;Polls Standings&quot;&lt;/span&gt;, x &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;&quot;&lt;/span&gt;, y &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;%&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;h2 id=&quot;creating-historic-polling-data&quot;&gt;Creating historic polling data&lt;/h2&gt;
+&lt;p&gt;It may become useful to have a running history of how candidates have been polling. We can use R to write a csv file of the data from FiveThirtyEight. However, what happens when the polls update? How we can we keep the previous data &lt;em&gt;and&lt;/em&gt; the new data? We will work through an example using a combination of &lt;a rel=&quot;external&quot; href=&quot;https://dplyr.tidyverse.org/reference/bind.html&quot;&gt;&lt;code&gt;bind_rows()&lt;/code&gt;&lt;/a&gt; and &lt;a rel=&quot;external&quot; href=&quot;https://dplyr.tidyverse.org/reference/distinct.html&quot;&gt;&lt;code&gt;distinct()&lt;/code&gt;&lt;/a&gt;. I want to emphasize that this is not a good practice if you need to scale to hundreds of thousand of rows. This works in this case as the data are inherently small.&lt;/p&gt;
+&lt;p&gt;To start, I have created a sample dataset which contains 80% of these polls (maybe less by the time you do this!). Note that is probably best to version control this or have multiple copies as a failsafe.&lt;/p&gt;
+&lt;p&gt;The approach we will take is to read in the historic polls data set and bind rows with the &lt;code&gt;polls_clean&lt;/code&gt; data we have scraped. Next we remove duplicate rows using &lt;a rel=&quot;external&quot; href=&quot;https://dplyr.tidyverse.org/reference/distinct.html&quot;&gt;&lt;code&gt;distinct()&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;old_polls&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://readr.tidyverse.org/reference/read_delim.html&#39;&gt;read_csv&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;https://raw.githubusercontent.com/JosiahParry/r-4-campaigns/master/data/polls.csv&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nv&#39;&gt;old_polls&lt;/span&gt;
+
+&lt;span class=&#39;nv&#39;&gt;updated_polls&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/bind.html&#39;&gt;bind_rows&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;old_polls&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;polls_clean&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&lt;a href=&#39;https://magrittr.tidyverse.org/reference/pipe.html&#39;&gt;%&amp;gt;%&lt;/a&gt;&lt;/span&gt; 
+  &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/distinct.html&#39;&gt;distinct&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nv&#39;&gt;updated_polls&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;Now you have a cleaned data set which has been integrated with the recently scraped data. Write this to a csv using &lt;a rel=&quot;external&quot; href=&quot;https://readr.tidyverse.org/reference/write_delim.html&quot;&gt;&lt;code&gt;write_csv()&lt;/code&gt;&lt;/a&gt; for later use.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>The Cost of Gridlock</title>
+        <published>2019-02-06T00:00:00+00:00</published>
+        <updated>2019-02-06T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/shutdown-politics/"/>
+        <id>https://josiah.rs/posts/shutdown-politics/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/shutdown-politics/">&lt;p&gt;&lt;em&gt;Originally &lt;a rel=&quot;external&quot; href=&quot;https://www.northeastern.edu/csshresearch/bostonarearesearchinitiative/2019/02/06/the-cost-of-gridlock-shutdown-politics-and-their-impact-on-greater-boston/&quot;&gt;posted&lt;/a&gt; via Boston Area Research Initiative&lt;/em&gt;&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;The nation heaved a sigh of relief as President Trump signed a bill on Friday, January 25th, that ended the longest government shutdown in US history. This bill, the &lt;em&gt;Continuing Appropriation Act&lt;/em&gt;, provides enough funding to keep the government open until February 15th. After thirty-four days of turmoil for federal workers, it is hard to believe that in another three short weeks, the government can shutdown once again. During this last shutdown over 800,000 federal workers and numerous contractors across the country went without paychecks.&lt;/p&gt;
+&lt;p&gt;The Boston area is home to major government contractors such as Raytheon and American Science and Engineering Inc. and as such, has undoubtedly been affected by the shutdown. At BARI, we are taking steps to understand just how much another shutdown could affect the region. The recent release of new demographic estimates from the American Community Survey are being used to aid us in this endeavor.&lt;/p&gt;
+&lt;p&gt;During a government shutdown, federal employees are hit the hardest, and in the Boston-Cambridge-Newton area, there are 68 thousand of them (margin of error: 2,400). When the government shuts down, non-essential employees are furloughed. While furloughed, they are not allowed to work, and thereby unable to collect paychecks. The remaining federal workers who are deemed essential are then required to work without pay or the promise of repayment---workers are only repaid if new spending bills allocate funding for it. Due to these circumstances any government shutdown puts federal employees at risk. And based on the distribution of federal employees in the Greater Boston area, another shutdown might disproportionately affect suburban areas.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/img/shutdown/fed_emp.png&quot; alt=&quot;Federal Employees&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Without funding, government aid sources are also in danger of running out of money. One such aid program is the Supplemental Nutrition Assistance Program (SNAP), which 1 in 10 (11%, margin of error: 1.5%) families in the region utilizes. Throughout the region, reliance on SNAP assistance varies greatly. In some census tracts nearly 7 out of 10 families receive assistance from SNAP. Areas that would be hardest hit by another shutdown are Lawrence and Brockton, where SNAP utilization is highest.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/img/shutdown/snap_region.png&quot; alt=&quot;SNAP Recipients Boston-Cambridge-Newton&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;In anticipation of funds running out, SNAP payments for the month of February were disbursed on January 20th, leaving recipients to budget their February payments for a period of nearly 40 days. This may cause financial discomfort for some families later in the month. As some research has suggested, families who receive food assistance tend to increase their spending right when payments have been disbursed (Hastings and Washington, 2010), and another shutdown could exacerbate already tight budgets.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;p&gt;Hastings, Justine, and Ebonya Washington. &quot;The first of the month effect: consumer behavior and store responses.&quot; &lt;em&gt;American economic Journal: economic policy&lt;/em&gt; 2, no. 2 (2010): 142-62.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>US Representation: Part I</title>
+        <published>2018-11-25T00:00:00+00:00</published>
+        <updated>2018-11-25T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/us-representation-i/"/>
+        <id>https://josiah.rs/posts/us-representation-i/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/us-representation-i/">&lt;p&gt;Before the United States created the Constitution, something called the &lt;a rel=&quot;external&quot; href=&quot;https://history.state.gov/milestones/1776-1783/articles&quot;&gt;&lt;em&gt;Articles of Confederation&lt;/em&gt;&lt;/a&gt; defined what the US Government would look like. It was the first attempt at creating some sort of agreement between the 13 original states to form a central government. In the end, the Articles of Confederation made the new central government too weak to accomplish anything. Then, in 1787 representatives from each state met in Philadelphia to entirely scrap the Articles of Confederation in a meeting that became known as the &lt;a rel=&quot;external&quot; href=&quot;https://history.state.gov/milestones/1784-1800/convention-and-ratification&quot;&gt;Constitutional Convention&lt;/a&gt;. They would then end up creating the Constitution of the United States of America which we all know today.&lt;/p&gt;
+&lt;p&gt;During this time, there were three main issues at hand. Representatives of the convention sought to give each state enough autonomy to function independently. They engaged in heated debated about how much power each state should be given and eventually, the issue of slavery --- (3) how would slaves be counted for tax and representation purposes?&lt;/p&gt;
+&lt;p&gt;The debate surrounding how much power (or representation) that would be given to each state in the new government was the source of much rancour at the convention. There were two leading ideas that addressed this problem. One of which was that each state would have an equal say regardless of its physical size or the number of people within it. The other was that each state would have power relative to their total population.&lt;/p&gt;
+&lt;p&gt;These ideas were presented as the &lt;a rel=&quot;external&quot; href=&quot;https://en.wikipedia.org/wiki/New_Jersey_Plan&quot;&gt;&lt;em&gt;New Jersey Plan&lt;/em&gt;&lt;/a&gt; and the &lt;a rel=&quot;external&quot; href=&quot;https://en.wikipedia.org/wiki/Virginia_Plan&quot;&gt;&lt;em&gt;Virginia Plan&lt;/em&gt;&lt;/a&gt;. James Madison drafted the Virginia Plan which also would be known as the &quot;large-state-plan&quot; and was intended to introduce proportional representation---effectively giving states with the most people the most power.&lt;/p&gt;
+&lt;p&gt;Small states, feeling threatened by this, introduced the New Jersey plan. The New Jersey plan was an attempt to level the playing field between small and big states. The New Jersey plan would give each state 1 vote in the new government and would allow states like Delaware to have as much weight in votes as big states.&lt;/p&gt;
+&lt;p&gt;In a move that would be known as the &lt;a rel=&quot;external&quot; href=&quot;https://www.senate.gov/artandhistory/history/minute/A_Great_Compromise.htm&quot;&gt;Great Compromise&lt;/a&gt; (or the Connecticut compromise), the representatives from Connecticut (a medium sized state) suggested that both ideas be put into effect. This idea created what is called a &quot;bicameral legislature&quot;---a legislative (law-making) body with two parts.&lt;/p&gt;
+&lt;p&gt;One part of the new government would provide equal representation for each of the states. This became known as the &lt;em&gt;Senate&lt;/em&gt; which today has two representatives for each state. The other part of the new government became the &lt;em&gt;House of Representatives&lt;/em&gt; (also known more generally as &quot;Congress&quot;). This new body gave each state &lt;em&gt;&quot;one [representative] for every Thirty Thousand [people]&quot;&lt;/em&gt;. But as the US population grew so did the number of representatives in Washington DC. Eventually rules had to change to prevent the number of representatives from getting any more out of hand . Today, the House of Representatives has 435 congresspeople (more &lt;a rel=&quot;external&quot; href=&quot;https://en.wikipedia.org/wiki/United_States_congressional_apportionment#Past_increases&quot;&gt;here&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Though the Connecticut compromise was an act of genius, it also implemented one of most reprehensible policies in US history: &lt;em&gt;the 3/5ths compromise&lt;/em&gt;. Slavery was the largest economic driving force in Southern states created by a seemingly endless supply of cost-free labor. Looking at the prospect of proportional representation, large slave owning states wanted each slave to be counted towards their population. For reference slaves composed 43% of the population of South Carolina, 41.6% of Virginia, 35.5% of Georgia, and 32% of North Carolina.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;img src=&quot;figs/unnamed-chunk-1-1.png&quot; width=&quot;700px&quot; style=&quot;display: block; margin: auto;&quot; /&gt;
+&lt;/div&gt;
+&lt;p&gt;But there is one major catch, slaves were treated as property and not people. They were not given the same &quot;inalienable rights&quot; as everyone else. This was seen as unfair because slaves would not &lt;em&gt;actually&lt;/em&gt; be &lt;em&gt;represented&lt;/em&gt; in congress. If only free people were to be counted, that would punish slave holding states and empower Northern states.&lt;/p&gt;
+&lt;p&gt;Eventually representatives of the convention came to a solution, one that still haunts our country until this very day. It was decided that 3 out of every 5 slaves would be counted for representation purposes (called apportionment). This compromise gave Southern states more representative power than their free population actually dictated. This rule stayed in effect until 1865 when the 13th Amendment was ratified.&lt;/p&gt;
+&lt;p&gt;This compromise created the government that we have today. It paved the foundation for the Senate and the House of Representatives. The effects of this decision are being seen today. During the time of the Connecticut Compromise the United States was still a fledgling rural nation. Today, we are a leader in industry, play an outsized role in global economics, and we have seen an enormous push to city and suburban areas. This compromise is demonstrating an increasing rural bias in American politics.&lt;/p&gt;
+&lt;p&gt;In a following post I will examine the implications of increasing urbanization on governing and legislation in the United States.&lt;/p&gt;
+&lt;p&gt;If you still feel like you want more, check out &lt;a rel=&quot;external&quot; href=&quot;https://www.youtube.com/watch?v=kCCmuftyj8A&quot;&gt;this&lt;/a&gt; fun youtube video on constitutional compromises.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>
