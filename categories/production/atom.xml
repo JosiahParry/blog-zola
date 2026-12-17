@@ -1,0 +1,659 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - production</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/production/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2024-06-11T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/production/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Docker: keep your secrets secret</title>
+        <published>2024-06-11T00:00:00+00:00</published>
+        <updated>2024-06-11T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/docker-env-vars/"/>
+        <id>https://josiah.rs/posts/docker-env-vars/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/docker-env-vars/">&lt;p&gt;You’ve written a shiny app, plumber API, or an ETL process. Your
+orchestrating that work with Docker. In order for the application to
+work, you need to be able to use secret values.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;How can you use secrets with a Docker image safely?&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;example-dockerfile&quot;&gt;Example Dockerfile&lt;/h2&gt;
+&lt;p&gt;Here is a very simple Dockerfile. Say the container is called
+&lt;code&gt;supersecret&lt;/code&gt;. When we run the Docker container we print a single
+environment variable.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;docker&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;FROM&lt;/span&gt;&lt;span&gt; rhub/r-minimal&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;CMD&lt;/span&gt;&lt;span&gt; [ &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;R&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;--slave&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-e&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;cat(Sys.getenv(&amp;#39;SECRET_USER&amp;#39;))&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Run this with &lt;code&gt;docker run --rm -t supersecret&lt;/code&gt; and you’ll see nothing
+printed to the console. This is because the environment variable is not
+actually available to the container.&lt;/p&gt;
+&lt;p&gt;How can you set the environment variables used by a container?&lt;/p&gt;
+&lt;h2 id=&quot;the-env-instruction&quot;&gt;The &lt;code&gt;ENV&lt;/code&gt; instruction&lt;/h2&gt;
+&lt;p&gt;The &lt;code&gt;ENV&lt;/code&gt; Docker instruction is used to specify environment variables
+You can specify environment variables directly into the Dockerfile like
+so:&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;docker&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;FROM&lt;/span&gt;&lt;span&gt; rhub/r-minimal&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;ENV&lt;/span&gt;&lt;span&gt; SECRET_USER=josiah&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;CMD&lt;/span&gt;&lt;span&gt; [ &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;R&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;--slave&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-e&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;cat(Sys.getenv(&amp;#39;SECRET_USER&amp;#39;))&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Running &lt;code&gt;docker run --rm -t supersecret&lt;/code&gt; will print &lt;code&gt;josiah&lt;/code&gt; to the
+console! So that worked.&lt;/p&gt;
+&lt;p&gt;This is fine for things that dont need to be secret. For example maybe
+you have something like &lt;code&gt;ENV DEBUG=true&lt;/code&gt; to specify that this is a debug
+build.&lt;/p&gt;
+&lt;p&gt;But if you have a secret, &lt;strong&gt;you shouldn’t place your secrets directly in
+the code of the Dockerfile&lt;/strong&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;using-env&quot;&gt;Using &lt;code&gt;--env&lt;/code&gt;&lt;/h2&gt;
+&lt;p&gt;Another way to specify environment variables is to specify the
+environment variables at run time using the &lt;code&gt;--env&lt;/code&gt; flag. This accepts
+key-value pairs for the environment variables.&lt;/p&gt;
+&lt;p&gt;For example&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;docker run --env SECRET_USER=&amp;quot;ricky bobby&amp;quot; --rm -t supersecret&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;will print &lt;code&gt;ricky bobby&lt;/code&gt; to the console.&lt;/p&gt;
+&lt;p&gt;This will work but it requires that you manually specify the environment
+variables at run time when using &lt;code&gt;docker run&lt;/code&gt;. And that can be
+cumbersome and require some finagling.&lt;/p&gt;
+&lt;p&gt;And again, you dont want to write a bash script that hard codes those
+values into a &lt;code&gt;docker run&lt;/code&gt; call.&lt;/p&gt;
+&lt;p&gt;So what else can you do?&lt;/p&gt;
+&lt;h2 id=&quot;using-a-separate-file-with-env-file&quot;&gt;Using a separate file with &lt;code&gt;--env-file&lt;/code&gt;&lt;/h2&gt;
+&lt;p&gt;You shouldn’t store secrets in your R code. You should use a &lt;code&gt;.Renviron&lt;/code&gt;
+file. This looks like&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;KEY&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;v&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;a&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;l&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;u&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;e&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;SECRET_USER&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;j&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;o&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;s&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;i&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;a&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;h&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;SECRET_USER_PASSWORD&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;s&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;u&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;p&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;e&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;r&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;d&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;u&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;p&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;e&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;r&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;v&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;e&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;r&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;y&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;s&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;e&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;c&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;r&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;e&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;t&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;div&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;Tip&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;In many other languages and ecosystem, using a &lt;code&gt;.env&lt;/code&gt; file with the
+same structure is used to set environment variables.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;/div&gt;
+&lt;p&gt;This would make the environment variables &lt;code&gt;KEY&lt;/code&gt;, &lt;code&gt;SECRET_USER&lt;/code&gt; and
+&lt;code&gt;SECRET_USER_PASSWORD&lt;/code&gt; available to your R session by running
+&lt;code&gt;Sys.getenv()&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;Now, you don’t want to actually copy this file into the docker
+container. What if you accidentally made the file available? Yikes!&lt;/p&gt;
+&lt;p&gt;Instead, you can pass the file directly using the &lt;code&gt;--env-file&lt;/code&gt; flag.
+This will capture the environment variables written in a file as a
+&lt;code&gt;KEY=value&lt;/code&gt; pair and make them available in your container.&lt;/p&gt;
+&lt;h3 id=&quot;docker-run-with-file&quot;&gt;docker run with file&lt;/h3&gt;
+&lt;p&gt;Given the following files which define a Docker image called
+&lt;code&gt;supersecret&lt;/code&gt;&lt;/p&gt;
+&lt;div&gt;
+&lt;/div&gt;
+&lt;p&gt;You will need to run &lt;code&gt;docker run --env-file .env supersecret&lt;/code&gt; to set
+your environment variables appropriately.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Databases for Data Scientist</title>
+        <published>2024-05-16T00:00:00+00:00</published>
+        <updated>2024-05-16T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/databases-for-ds/"/>
+        <id>https://josiah.rs/posts/databases-for-ds/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/databases-for-ds/">&lt;p&gt;It’s been coming up a lot recently, or, maybe, I’ve just been focused on
+this a lot more. Data scientists are coming to terms with the fact that
+they have to work with databases if they want their analytics to scale.
+That is pretty normal. But one of the bigger challenges is that these
+data scientists don’t really know how to make that leap. What do they
+need to know to make that transition?&lt;/p&gt;
+&lt;p&gt;For many of use in the “know”, we know that there actually isn’t all
+that much different between a database and a data.frame. A data frame is
+in memory but a database table is just &lt;em&gt;over there&lt;/em&gt; sitting somewhere
+else.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;If you know how to write dplyr, you already know how to work with a
+database.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;what-do-you-need-to-know&quot;&gt;What do you need to know?&lt;/h2&gt;
+&lt;p&gt;For those of you who want to begin to use databases in your work and
+want to start scaling your analysis, there are a few topics that would
+be helpful for you to know. I’m not going to teach you them here. But
+list them out so you can google it. And truthfully, you already know
+what these are but you don’t know the terminology.&lt;/p&gt;
+&lt;p&gt;Here is my list of things to know:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Learn what &lt;strong&gt;RDBMS&lt;/strong&gt; means.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;relational database management system or sometimes just DBMS&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol start=&quot;2&quot;&gt;
+&lt;li&gt;Understand &lt;strong&gt;primary keys&lt;/strong&gt; and &lt;strong&gt;foreign keys&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;Figure out what database &lt;strong&gt;normalization&lt;/strong&gt; is and when its useful&lt;/li&gt;
+&lt;li&gt;Schemas vs. tables for organizational purposes&lt;/li&gt;
+&lt;li&gt;Views vs tables (this is handy for making tables to be consumed by
+BI / other things)&lt;/li&gt;
+&lt;li&gt;Table indexes and what they are (that way you can know when you
+might need them)&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;why-you-might-not-actually-need-a-full-rdbms&quot;&gt;Why you might not actually need a full RDBMS&lt;/h2&gt;
+&lt;p&gt;With the ubiquity of parquet and tools like apache arrow and DuckDB,
+there’s a good chance that for what you want to accomplish in your
+analytical workflow, you don’t need a fully fledged database. Organized
+parquet files into a database-like structure will be sufficient. DuckDB
+and Arrow can allow you to work with these data in a larger than memory
+capacity. You don’t need to read it all into memory, actually.&lt;/p&gt;
+&lt;p&gt;Before you say you need Postgres for analytics, instead, try parquet
+(and with hive partitioning if your data are larger) with DuckDB and
+Apache Arrow. It’s likely all you need.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Valve: putting R in production</title>
+        <published>2023-08-22T00:00:00+00:00</published>
+        <updated>2023-08-22T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/valve-for-production/"/>
+        <id>https://josiah.rs/posts/valve-for-production/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/valve-for-production/">&lt;p&gt;This blog post is based on my most recent YouTube video. Please give it
+a watch!&lt;/p&gt;
+&lt;iframe width=&quot;560&quot; height=&quot;315&quot; src=&quot;https://www.youtube.com/embed/11FM-dxxi3M&quot; title=&quot;YouTube video player&quot; frameborder=&quot;0&quot; allow=&quot;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share&quot; allowfullscreen&gt;
+&lt;/iframe&gt;
+&lt;p&gt;I’ve been grinding on a new tool for a few months now. And I’m hyped to
+formally introduce you to it. It’s called
+&lt;a rel=&quot;external&quot; href=&quot;https://valve.josiahparry.com&quot;&gt;Valve&lt;/a&gt; And Valve is going to make R in
+production kick a$$.🔥&lt;/p&gt;
+&lt;p&gt;We’ve all seen those click bait articles saying “Don’t Put R in
+production” or telling you that R can’t make machine learning models for
+production. Those “hot takes” are uninformed and can be applied to other
+languages such as Python. That’s a bunch of malarkey.&lt;/p&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://towardsdatascience.com/dont-use-r-in-production-e2f4c9dd4a7b&quot;&gt;&lt;img src=&quot;images/paste-1.png&quot; style=&quot;width:50.0%&quot;
+data-fig-align=&quot;center&quot; /&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Let’s get right down to it. Let’s talk “production.” And let me be
+clear: R belongs in production. But we as the R community need to learn
+how to do that and be better advocates.&lt;/p&gt;
+&lt;p&gt;When I say “production” I’m talking about making your code work with any
+other system. And that’s where RESTful APIs come in. If I’ve lost you at
+“RESTful”, &lt;a rel=&quot;external&quot; href=&quot;https://www.youtube.com/watch?v=w4yHEQWct20&amp;amp;list=UULFX78SUhrloA6Cn3aW_e8C_A&amp;amp;index=22&quot;&gt;watch my previous video
+here&lt;/a&gt;.&lt;/p&gt;
+&lt;div class=&quot;aside&quot;&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://www.youtube.com/watch?v=w4yHEQWct20&amp;amp;list=UULFX78SUhrloA6Cn3aW_e8C_A&amp;amp;index=22&quot;&gt;&lt;img src=&quot;images/paste-15.png&quot; style=&quot;width:75.0%&quot;
+data-fig-align=&quot;center&quot; /&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;REST relies on HTTP, which is the foundation of the internet and is a
+common tongue. It’s like if Esperanto actually worked. REST APIs provide
+a language-agnostic way to expose functionality over the web.&lt;/p&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://www.rplumber.io/&quot;&gt;Plumber&lt;/a&gt; is an R package that converts your R
+functions into a RESTful API meaning any tool that can communicate in
+HTTP can call your R functions. It converts R code like this into an
+http endpoint.&lt;/p&gt;
+&lt;p&gt;At it’s core Valve is a web server that runs multiple {plumber} APIs in
+parallel. Valve spins up and down plumber APIs as needed.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;images/paste-21.png&quot; style=&quot;width:75.0%&quot;
+data-fig-align=&quot;center&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;It’s designed to work with any existing plumber API. And because of that
+it supports {vetiver} out of the box.&lt;/p&gt;
+&lt;div class=&quot;aside&quot;&gt;
+&lt;img src=&quot;images/paste-22.png&quot; style=&quot;width:50.0%&quot; /&gt;
+&lt;/div&gt;
+&lt;p&gt;Vetiver is a framework built by Julia Silge and Isabel Zimmerman from
+Posit that simplifies putting machine learning models built with
+tidymodels into a production setting. And since, the goal is R in
+production, Valve can be easily integrated into Docker containers and
+deployed with DigitalOcean, AWS, Azure, or whatever other orchestration
+tools you have available.&lt;/p&gt;
+&lt;p&gt;Valve is akin to Gunicorn for Flask apps and FastAPI.&lt;/p&gt;
+&lt;div class=&quot;columns&quot;&gt;
+&lt;div class=&quot;column&quot;&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/valve-for-production/images/gunicor.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;column&quot;&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/valve-for-production/images/flask.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;column&quot;&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/valve-for-production/images/fastapi.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;To understand why Valve is so powerful, we need to first understand how
+plumber works and its limitations. Plumber works by writing a function
+definition and providing annotations using a special comment character
+&lt;code&gt;#*&lt;/code&gt;. Let’s take a look at a very simple example.&lt;/p&gt;
+&lt;p&gt;The three main components of a plumber API are:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;the function definition&lt;/li&gt;
+&lt;li&gt;the request type &lt;code&gt;@post&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;endpoint &lt;code&gt;/add-2&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;In a nutshell plumber works by spawning a single web server using the
+{httpuv} R package. The webserver captures incoming http requests,
+captures the provided parameters, body, and requested endpoint. Based on
+the endpoint, it passes the parameters to the function. The result is
+then “serialized” into the correct output type. By default, this is
+&lt;code&gt;json&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/valve-for-production/images/plumber-nutshell.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;For example, we might be calling the &lt;code&gt;/add-2&lt;/code&gt; endpoint. The process
+looks a bit like this. We have a GET request. The endpoint is colored
+red. Then the parameters are colored blue. The request is captured by
+the web-server. The endpoints are checked. Then the parameters are
+passed to the function and the user gets the result.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/valve-for-production/images/request.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;You can see how this is powerful! But there is one major thing holding
+this back. This is all running in a single R process. R, like Python, is
+single threaded. That means each request that comes in has to be added
+to a queue. The next request cannot be processed until the previous one
+has been.&lt;/p&gt;
+&lt;p&gt;Valve helps by running multiple plumber APIs concurrently. Valve is
+built specifically for plumber, in Rust, and by leveraging the power
+Tokio framework. Instead of having a single plumber API and a single R
+process handling all requests, there is another web server handling all
+incoming requests. This web server is build using Tokio.&lt;/p&gt;
+&lt;div&gt;
+&lt;/div&gt;
+&lt;p&gt;The app has a number of pre-specified worker threads. Each worker is
+capable of taking an incoming request, processing it, and returning a
+response. These worker threads will delegate the request to another
+plumber API. These plumber APIs are sitting in a connection pool waiting
+to be accessed. The APIs will spawn and de-spawn according to the amount
+of incoming traffic.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/valve-for-production/images/valve.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;What this means is that instead of being able to handle 1 request at a
+time, we can handle as many requests as there are workers concurrently.
+This allows us to take advantage of more than a single R process at a
+time and, as a result, we can utilize more of the compute resources
+available to us.&lt;/p&gt;
+&lt;p&gt;So how do you install Valve? There are two ways in which you can install
+Valve. The first is to use the Rust package manager Cargo. This is my
+personal recommendation. If you don’t have Rust and cargo installed,
+don’t worry it is the second easiest language I’ve ever installed.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/valve-for-production/images/paste-12.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Follow this one liner and it’ll handle the installation for you.&lt;/p&gt;
+&lt;p&gt;To install Valve with cargo run&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;cargo&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; install&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; valve-rs&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-no-default-features&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Doing this will install the Valve binary and make it available to you as
+a command line tool. Alternatively, if you want to install valve as an R
+package you can do so via the R-universe. The R-universe version has
+pre-built binaries for Windows, Mac, and Ubuntu which means you do not
+need to have rust installed. But again, its easy, so give it a shot!&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;install.packages&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;    &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;valve&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;    repos&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; c&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;https://josiahparry.r-universe.dev&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;https://cloud.r-project.org&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;To follow along with the rest of these demos you can check out code in
+the &lt;a rel=&quot;external&quot; href=&quot;https://github.com/JosiahParry/youtube-tutorials/tree/main/intro-valve&quot;&gt;github
+repository&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Here I want to demo just how easy it is to use Valve and what the
+experience is like. For this simple example we will run a plumber API
+with one endpoint &lt;code&gt;/zzz&lt;/code&gt; which will sleep for a specified amount of
+time. We’ll create a Valve app with 10 workers and plumber APIs.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;valve&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;n&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 10&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;w&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 10&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You’ll notice that only one API is spawned at the start. This is because
+connections are spawned based on incoming demand. As we send more
+requests, the plumber APIs will spawn. If, after a specified amount of
+time, they go stale, they will de-spawn. However, you do have the
+ability to control the minimum number of plumber APIs.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Valve&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; starting&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at:&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:3000&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:11094&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;We’re going to create a simple function &lt;code&gt;sleep()&lt;/code&gt; which will call the
+zzz endpoint at a specified port for a specified amount of time. We’ll
+use &lt;code&gt;furrr&lt;/code&gt; to create 10 sessions and call the function 10 times on
+valve app.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;sleep&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; function&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;port&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; secs&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;  httr2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;request&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;        paste0&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;127.0.0.1:&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; port&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;/sleep?zzz=&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; secs&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    )&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;    httr2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;req_perform&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;    httr2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;resp_body_string&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Now with the function defined we can use furrr to run the function in
+parallel&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;furrr&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;plan&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;multisession&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; workers&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 10&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;We will call the function 10 times using &lt;code&gt;future_map()&lt;/code&gt; . The first time
+this runs we can see that more plumber APIs are being spawned. This
+takes somewhere between 3 and 4 seconds the first time we run it.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;start&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; Sys.time&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;furrr&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;future_map&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;10&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; ~&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; sleep&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;3000&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 2&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;multi_total&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; Sys.time&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; -&lt;/span&gt;&lt;span&gt; start&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;multi_total&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;#&amp;gt; Time difference of 3.653488 secs&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;If you watch your terminal, you will see additional plumber connections
+being spawned.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Valve&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; starting&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at:&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:3000&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:11094&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:35714&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:15674&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:30746&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:26860&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:54939&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:5592&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:46549&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:53346&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Spawning&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; at&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 127.0.0.1:44956&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;If we run this again, we get something much closer to two seconds total
+for sending all 10 requests.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;start&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; Sys.time&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;furrr&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;future_map&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;10&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; ~&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; sleep&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;3000&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 2&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;multi_total&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; Sys.time&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; -&lt;/span&gt;&lt;span&gt; start&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;multi_total&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;#&amp;gt; Time difference of 2.013385 secs&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Now, we can do the same thing with all 10 workers calling just one of
+the spawned plumber APIs.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;start&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; Sys.time&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;furrr&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;future_map&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;10&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; ~&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; sleep&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;24817&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 2&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;total&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; Sys.time&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; -&lt;/span&gt;&lt;span&gt; start&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;#&amp;gt; Time difference of 20.04956 secs&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;That’s a huge different. That is a lot more performance that we are
+squeezing out of this plumber API by creating multiple to run
+concurrently.&lt;/p&gt;
+&lt;p&gt;In an R session load {valve}.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;valve&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Next, we will use the function &lt;code&gt;valve_run()&lt;/code&gt; to run our plumber API.
+This function has a lot of handy defaults to moderately scale your
+plumber API. By default it looks for the file &lt;code&gt;plumber.R&lt;/code&gt; in your
+working directory.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;valve_run&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;plumber.R&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; n_max&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 10&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;#&amp;gt; Valve app hosted at &amp;lt;http://127.0.0.1:3000&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;#&amp;gt; Spawning plumber API at 127.0.0.1:49015&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The CLI works just like the R function with two differences. We call it
+from the command line and the syntax is a smidgen different.&lt;/p&gt;
+&lt;p&gt;From the command line we can run &lt;code&gt;valve –help&lt;/code&gt; to see the arguments that
+we can provide. The CLI has the same defaults as the R package.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;valve&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-help&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Usage:&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; valve&lt;/span&gt;&lt;span&gt; [-h&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;hos&lt;/span&gt;&lt;span&gt;t&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;]&lt;/span&gt;&lt;span&gt; [-p&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;por&lt;/span&gt;&lt;span&gt;t&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;]&lt;/span&gt;&lt;span&gt; [-n&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;n-ma&lt;/span&gt;&lt;span&gt;x&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;]&lt;/span&gt;&lt;span&gt; [-w&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;worker&lt;/span&gt;&lt;span&gt;s&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;]&lt;/span&gt;&lt;span&gt; [-f&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;fil&lt;/span&gt;&lt;span&gt;e&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;]&lt;/span&gt;&lt;span&gt; [--check-unused&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;check-unuse&lt;/span&gt;&lt;span&gt;d&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;]&lt;/span&gt;&lt;span&gt; [--max-age&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;max-ag&lt;/span&gt;&lt;span&gt;e&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;]&lt;/span&gt;&lt;span&gt; [--n-min&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;n-mi&lt;/span&gt;&lt;span&gt;n&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Distribute&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; your&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; in&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; parallel.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;Options:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  -h,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-host&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;        host&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; to&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; serve&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; APIs&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; on&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  -p,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-port&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;        the&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; port&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; to&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; serve&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; the&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; main&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; application&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; on&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  -n,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-n-max&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;       the&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; maximum&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; number&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; of&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; APIs&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; to&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; spawn&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  -w,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-workers&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;     number&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; of&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; Tokio&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; workers&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; to&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; spawn&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; to&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; handle&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; requests&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  -f,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-file&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;        path&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; to&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; the&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span&gt; (default&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; `&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;plumber.R&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;`&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  --check-unused&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;    default&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; 10.&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; Interval&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; in&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; seconds&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; when&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; to&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; check&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; for&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; unused&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;                    connections&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  --max-age&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;         default&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 5&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; mins.&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; How&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; long&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; an&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; API&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; can&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; go&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; unused&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; before&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; being&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;                    killed&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; in&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; seconds.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  --n-min&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;           the&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; maximum&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; number&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; of&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; APIs&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; to&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; spawn&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  --help&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;            display&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; usage&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; information&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Now I want to illustrate scaling a machine learning model with {vetiver}
+and valve. They do so by wrapping the model into a plumber API. I’ve
+created a sample plumber API based on &lt;a rel=&quot;external&quot; href=&quot;https://juliasilge.com/blog/childcare-costs/&quot;&gt;Julia’s recent Tidy Tuesday
+screencast in which she creates an XGBoost
+model&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/valve-for-production/images/paste-14.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;I’ve taken this example and used vetiver to create a plumber API to
+serve predictions from this model. One could deploy this API as is with
+Docker or something like Posit Connect. If going down the Docker
+approach, we can make this a bit more performant by using Valve.&lt;/p&gt;
+&lt;div class=&quot;alert-note&quot;&gt;
+&lt;p&gt;The scripts to generate the vetiver model and API are in the &lt;a rel=&quot;external&quot; href=&quot;https://github.com/JosiahParry/youtube-tutorials/tree/main/intro-valve&quot;&gt;Github
+repo&lt;/a&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;To make this into a Valve app all we need to do is pass provide the
+plumber API file to valve and we’re on our way! I’ve written some simple
+bench marks using drill to compare the performance of the two
+approaches. With valve we will use 5 concurrent processes and test it.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;valve&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;f&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; vetiver-api.R&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;n&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 5&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;w&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 5&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>R is still fast: a salty reaction to a salty blog post</title>
+        <published>2023-07-06T00:00:00+00:00</published>
+        <updated>2023-07-06T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/r-is-still-fast/"/>
+        <id>https://josiah.rs/posts/r-is-still-fast/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/r-is-still-fast/">&lt;p&gt;There’s this new &lt;a rel=&quot;external&quot; href=&quot;https://matthewrkaye.com/blog/lessons-learned-from-running-r-in-production&quot;&gt;blog
+post&lt;/a&gt;
+making the rounds making some claims about why they won’t put R into
+production. Most notably they’re wheeling the whole “R is slow thing”
+again. And there are few things that grind my gears more than that type
+of sentiment. It’s almost always ill informed. I find that to be the
+case here too.&lt;/p&gt;
+&lt;p&gt;I wouldn’t have known about this had it 1) not mentioned my own Rust
+project &lt;a rel=&quot;external&quot; href=&quot;https://github.com/JosiahParry/valve/&quot;&gt;Valve&lt;/a&gt; and 2) a kind
+stranger inform me about it on mastodon.&lt;/p&gt;
+&lt;iframe src=&quot;https://fosstodon.org/@jimgar/110663477958759961/embed&quot; class=&quot;mastodon-embed&quot; style=&quot;max-width: 100%; border: 0&quot; width=&quot;400&quot; allowfullscreen=&quot;allowfullscreen&quot;&gt;
+&lt;/iframe&gt;
+&lt;p&gt;I’ve collected my reactions below as notes and sundry bench marks and
+bullet points.&lt;/p&gt;
+&lt;h2 id=&quot;tl-dr&quot;&gt;TL;DR&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;There is a concurrent web server for R and I made it
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/JosiahParry/valve/&quot;&gt;Valve&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Python is really fast at serializing json and R is slower&lt;/li&gt;
+&lt;li&gt;Python is really slow at parsing json and R is so so soooo much faster&lt;/li&gt;
+&lt;li&gt;To handle types appropriately, sometimes you have to program&lt;/li&gt;
+&lt;li&gt;There are mock REST API testing libraries
+&lt;a rel=&quot;external&quot; href=&quot;https://enpiar.com/r/httptest/articles/httptest.html&quot;&gt;&lt;code&gt;{httptest}&lt;/code&gt;&lt;/a&gt;
+and &lt;a rel=&quot;external&quot; href=&quot;https://docs.ropensci.org/webmockr/&quot;&gt;&lt;code&gt;{webmockr}&lt;/code&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Demand your service providers to make the tools you want&lt;/li&gt;
+&lt;li&gt;Ask and you shall receive&lt;/li&gt;
+&lt;li&gt;R can go into production&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;PLEASE JUST TRY VALVE YOU’LL LOVE IT&lt;/strong&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;production-services&quot;&gt;Production Services&lt;/h2&gt;
+&lt;p&gt;There are so many people using R in production in so many ways across
+the world. I wish Posit did a better job getting these stories out. As a
+former RStudio employee, I personally met people putting R in production
+in most amazing ways. From the US Department of State, Defense, Biotech
+companies, marketing agencies, national lotteries, and so much more. The
+one that sticks out the most is that &lt;a rel=&quot;external&quot; href=&quot;https://www.linkedin.com/in/pmokhtarian/&quot;&gt;Payam
+M.&lt;/a&gt;, when at
+&lt;a rel=&quot;external&quot; href=&quot;https://www.tabcorp.com.au/&quot;&gt;Tabcorp&lt;/a&gt; massively scaled their system
+using Plumber APIs and Posit Connect to such a ridiculous scale I
+couldn’t even believe.&lt;/p&gt;
+&lt;h3 id=&quot;gunicorn-web-servers-and-concurrency&quot;&gt;Gunicorn, Web Servers, and Concurrency&lt;/h3&gt;
+&lt;blockquote&gt;
+&lt;p&gt;“R has no widely-used web server to help it run concurrently.”&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;The premise of this whole blog post stems from the fact that there is no
+easily concurrent web server for R. Which is true and is the reason I
+built Valve. It doesn’t meet the criteria of widely used because no one
+has used it. In part, because of posts like this that discourage people
+from using R in production.&lt;/p&gt;
+&lt;h3 id=&quot;types-and-conversion&quot;&gt;Types and Conversion&lt;/h3&gt;
+&lt;p&gt;There’s this weird bit about how &lt;code&gt;1&lt;/code&gt; and &lt;code&gt;c(1, 2)&lt;/code&gt; are treated as the
+same class and unboxing of json. They provide the following python code
+as a desirable pattern for processing data.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;x&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;y&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt; [&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 2&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;json&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-d-2&quot;&gt;dump&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span&gt;x&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span&gt; sys&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;.&lt;/span&gt;&lt;span&gt;stdout&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;&amp;gt; 1&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;json&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-d-2&quot;&gt;dump&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span&gt;y&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span&gt; sys&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;.&lt;/span&gt;&lt;span&gt;stdout&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;&amp;gt; [1, 2]&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;They want scalars to be unboxed and lists to remain lists. This is the
+same behavior as &lt;code&gt;jsonlite&lt;/code&gt;, though.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;jsonlite&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;toJSON&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; auto_unbox&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; TRUE&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;1 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;jsonlite&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;toJSON&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; auto_unbox&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; TRUE&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;[1,2] &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;There’s a difference here: one that the author fails to recognize is
+that a length 1 vector is handled appropriately. What the author is
+saying is that they don’t like that R doesn’t behave the same way as
+Python. You, as a developer should be able to guarantee that a value is
+length 1. It’s easy. &lt;code&gt;length(x) == 1&lt;/code&gt;, or if you want
+&lt;code&gt;is_scalar &amp;lt;- function(x) length(x) == 1&lt;/code&gt;. This is the type system in R
+and json libraries handle the “edge case” appropriately. There is
+nothing wrong here. The reprex is the same as the python library.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;“R (and Plumber) also do not enforce types of parameters to your API,
+as opposed to FastAPI, for instance, which does via the use of
+pydantic.”&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;Python does not type check nor does FastAPI. You opt in to type checking
+with FastAPI. You can do the same with Plumber. A quick perusal of the
+docs will show you this. Find the
+&lt;a rel=&quot;external&quot; href=&quot;https://www.rplumber.io/articles/annotations.html&quot;&gt;&lt;code&gt;@param&lt;/code&gt;&lt;/a&gt; section.
+There is some concessions here, though. The truthful part here is the
+type annotations do type conversion for only dynamic routes. Which, I
+don’t know if FastAPI does. Type handling for static parameters is an
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/rstudio/plumber/issues/755&quot;&gt;outstanding issue of mine for plumber since
+2021&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;I’ve followed up on the issue above and within minutes the maintainer
+responded. There is an existing &lt;a rel=&quot;external&quot; href=&quot;https://github.com/rstudio/plumber/pull/905&quot;&gt;PR to handle this
+issue&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;This just goes to show if that you want something done in the open
+source world, just ask for it. More than likely its already there or
+just waiting for the slight nudge from someone else.&lt;/p&gt;
+&lt;p&gt;While I know it’s not “seemless” adding an &lt;code&gt;as.integer()&lt;/code&gt; and a
+&lt;code&gt;stopifnot(is.integer(n))&lt;/code&gt; isn’t the wildest thing for a developer to
+do.&lt;/p&gt;
+&lt;p&gt;There is a comparison between type checking in R and Python with the
+python example using type hints which are, again, opt-in. An unfair
+comparison when you say “if you don’t use the opt-in features of plumber
+but use the opt-in features of FastAPI, FastAPI is better.”&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;from&lt;/span&gt;&lt;span&gt; fastapi&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; import&lt;/span&gt;&lt;span&gt; FastAPI&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;app&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-3 z-d-2&quot;&gt; FastAPI&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-l-i z-d-16 z-d-i&quot;&gt;@&lt;/span&gt;&lt;span class=&quot;z-l-16 z-l-i z-d-16 z-d-i&quot;&gt;app&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-16 z-l-i z-d-16 z-d-i&quot;&gt;get&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;/types&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;async&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; def&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; types&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;n&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt; int&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt; -&amp;gt;&lt;/span&gt;&lt;span class=&quot;z-l-9 z-l-i z-d-9 z-d-i&quot;&gt; int&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;  return&lt;/span&gt;&lt;span&gt; n&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; *&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 2&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;clients-and-testing&quot;&gt;Clients and Testing&lt;/h3&gt;
+&lt;p&gt;I haven’t done much testing of API endpoints but I do know that there
+are two de facto packages for this:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://enpiar.com/r/httptest/articles/httptest.html&quot;&gt;&lt;code&gt;{httptest}&lt;/code&gt;&lt;/a&gt;
+and&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://docs.ropensci.org/webmockr/&quot;&gt;&lt;code&gt;{webmockr}&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;These are pretty easy to find. Not so sure why they weren’t mentioned or
+even tested.&lt;/p&gt;
+&lt;h3 id=&quot;performance&quot;&gt;Performance&lt;/h3&gt;
+&lt;p&gt;JSON serialization is a quite interesting thing to base performance off
+of. I’ve never seen how fast pandas serialization is. Quite impressive!
+But, keep with me, because you’ll see, this is fibbing with benchmarks.&lt;/p&gt;
+&lt;p&gt;I do have thoughts on the use of jsonlite and it’s ubiquity. jsonlite is
+slow. I don’t like it. My belief is that everyone should use
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/SymbolixAU/jsonify&quot;&gt;&lt;code&gt;{jsonify}&lt;/code&gt;&lt;/a&gt; when creating json.
+It’s damn good.&lt;/p&gt;
+&lt;p&gt;So, when I run these bench marks on my machine for parsing I get:&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;microbenchmark&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;microbenchmark&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  jsonify&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt; jsonify&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;to_json&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;iris&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  jsonlite&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt; jsonlite&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;toJSON&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;iris&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  unit&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;ms&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  times&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1000&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Warning in microbenchmark::microbenchmark(jsonify = jsonify::to_json(iris), :&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;less accurate nanosecond times to avoid potential integer overflows&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Registered S3 method overwritten by &amp;#39;jsonify&amp;#39;:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  method     from    &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  print.json jsonlite&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Unit: milliseconds&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;     expr     min        lq      mean  median        uq      max neval cld&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  jsonify 0.34727 0.3534200 0.4627725 0.35711 0.3657405 87.79506  1000   a&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; jsonlite 0.44362 0.4556945 0.5335460 0.46535 0.4918360 23.26147  1000   a&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;A very noticable difference in using jsonify over jsonlite. The same
+benchmark using pandas is holy sh!t fast!&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;from&lt;/span&gt;&lt;span&gt; timeit&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; import&lt;/span&gt;&lt;span&gt; timeit&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;import&lt;/span&gt;&lt;span&gt; pandas&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; as&lt;/span&gt;&lt;span&gt; pd&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;iris&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span&gt; pd&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-d-2&quot;&gt;read_csv&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;fastapi-example/iris.csv&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;N&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1000&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-l-i z-d-16 z-d-i&quot;&gt;print&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;  &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;Mean runtime:&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-l-i z-d-16 z-d-i&quot;&gt;  round&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1000&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; *&lt;/span&gt;&lt;span class=&quot;z-l-3 z-d-2&quot;&gt; timeit&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;iris.to_json(orient = &amp;quot;records&amp;quot;)&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; globals&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-l-i z-d-16 z-d-i&quot;&gt; locals&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; number&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span&gt; N&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; /&lt;/span&gt;&lt;span&gt; N&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 4&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;  &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;milliseconds&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;&amp;gt; Mean runtime: 0.0721 milliseconds&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Now, this is only half the story. This is &lt;em&gt;serialization&lt;/em&gt;. What about
+the other part? Where you ingest it.&lt;/p&gt;
+&lt;p&gt;Here, I will also say, again, that you shouldn’t use jsonlite because it
+is slow. Instead, you should use
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/eddelbuettel/rcppsimdjson&quot;&gt;&lt;code&gt;{RcppSimdJson}&lt;/code&gt;&lt;/a&gt;.
+Because its&lt;/p&gt;
+&lt;iframe width=&quot;560&quot; height=&quot;315&quot; src=&quot;https://www.youtube.com/embed/6E7ZGCfruaw&quot; title=&quot;YouTube video player&quot; frameborder=&quot;0&quot; allow=&quot;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share&quot; allowfullscreen&gt;
+&lt;/iframe&gt;
+&lt;p&gt;Let’s run another benchmark&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;jsn&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt; jsonify&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;to_json&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;iris&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;microbenchmark&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;microbenchmark&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  simd&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt; RcppSimdJson&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;fparse&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;jsn&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  jsonlite&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt; jsonlite&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;fromJSON&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;jsn&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  unit&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;ms&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;  times&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1000&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Unit: milliseconds&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;     expr      min       lq       mean    median        uq      max neval cld&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;     simd 0.057728 0.059737 0.08452076 0.0619510 0.0692285 8.726399  1000  a &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; jsonlite 0.413854 0.424596 0.49297699 0.4310945 0.4551205 4.271462  1000   b&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;RcppSimdJson is ~8 times faster than jsonlite.&lt;/p&gt;
+&lt;p&gt;Let’s do a similar benchmark in python.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;python&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;jsn&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span&gt; iris&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;z-l-3 z-d-2&quot;&gt;to_json&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;orient&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;records&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-l-i z-d-16 z-d-i&quot;&gt;print&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;  &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;Mean runtime:&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-16 z-l-i z-d-16 z-d-i&quot;&gt;  round&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1000&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; *&lt;/span&gt;&lt;span class=&quot;z-l-3 z-d-2&quot;&gt; timeit&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;pd.read_json(jsn)&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; globals&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-l-i z-d-16 z-d-i&quot;&gt; locals&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; number&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span&gt; N&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; /&lt;/span&gt;&lt;span&gt; N&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 4&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;  &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;milliseconds&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;&amp;gt; Mean runtime: 1.2629 milliseconds&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Python is 3x slower than jsonlite in this case and 25x slower than
+RcppSimdJson. Which is very slow. While serializing is an important
+thing to be fast in, so is parsing the incoming json you are receiving.
+How nice it is to show only half the story! Use RcppSimdJson and
+embarrass pandas’ json parsing.&lt;/p&gt;
+&lt;h3 id=&quot;integration-with-tooling&quot;&gt;Integration with Tooling&lt;/h3&gt;
+&lt;p&gt;I have literally no idea about any of these except Launchdarkly because
+one of my close homies worked there for years. These are all paid
+services so I’m not sure how they work :)&lt;/p&gt;
+&lt;p&gt;I would say to checkout Posit Connect for deploying R and python into
+production. But if your only use case is to deploy a single model, then
+yeah, I’d say that’s overkill.&lt;/p&gt;
+&lt;p&gt;I wish more companies would create tooling for R and their services. The
+way to do this, is to lean into using R in production and demanding (not
+asking) providers to make wrappers for them. When you pay for a service,
+you have leverage. Use it. I think too many people fall over when what
+they need isn’t there immediately. Be sure to be the squeeky wheel that
+makes change.&lt;/p&gt;
+&lt;p&gt;I also think that if you’re in the position where you can make a wrapper
+for something, you should. I did this when using Databricks in my last
+role and provided them with a lot of feedback. Have they taken it? I’m
+not sure. I’m not there to harass them anymore.&lt;/p&gt;
+&lt;h2 id=&quot;workarounds&quot;&gt;Workarounds&lt;/h2&gt;
+&lt;p&gt;These are good workarounds. I would suggest looking at
+&lt;a rel=&quot;external&quot; href=&quot;https://ndexr.io/&quot;&gt;ndexr.io&lt;/a&gt; as a way to scale these R based services
+as well. They utilize the NGINX approach described here.&lt;/p&gt;
+&lt;h2 id=&quot;addenda&quot;&gt;Addenda&lt;/h2&gt;
+&lt;p&gt;Clearly, this is where I care a lot. I am the author of
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/JosiahParry/valve/&quot;&gt;Valve&lt;/a&gt;. Valve is exactly what
+the author was clamoring for in the beginning of the blog post. It is a
+web server that runs Plumber APIs in parallel written in Rust using
+Tokio, Axum, and Deadpool. Valve auto-scales on its own up to a maximum
+number of worker threads. So it’s not always taking up space and running
+more compute than it needs.&lt;/p&gt;
+&lt;p&gt;Valve overview:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Concurrent webserver to auto-scale plumber APIs&lt;/li&gt;
+&lt;li&gt;written in Rust using Tokio, Axum, and Deadpool&lt;/li&gt;
+&lt;li&gt;spawns and kills plumber APIs based on demand&lt;/li&gt;
+&lt;li&gt;integration with {vetiver} of of the box&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;First things first, I want to address “it’s not on CRAN.” You’re right.
+That’s because it is a Rust crate. Crates don’t go on CRAN. I’ve made an
+R package around it to lower the bar to entry. But it is a CLI tool at
+the core.&lt;/p&gt;
+&lt;p&gt;Obviously, it is new. It is untested. I wish I could tell everyone to
+use it, but I can’t. I think anyone who used it would be floored by its
+performance and ease of use. It is SO simple.&lt;/p&gt;
+&lt;p&gt;I’ll push it to crates.io and CRAN in the coming weeks. Nothing like
+h8rs to inspire.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

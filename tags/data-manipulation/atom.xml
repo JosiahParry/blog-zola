@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - data manipulation</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/tags/data-manipulation/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2018-10-27T00:00:00+00:00</updated>
+    <id>https://josiah.rs/tags/data-manipulation/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Reading Multiple csvs as 1 data frame</title>
+        <published>2018-10-27T00:00:00+00:00</published>
+        <updated>2018-10-27T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/read-chunked-csv/"/>
+        <id>https://josiah.rs/posts/read-chunked-csv/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/read-chunked-csv/">&lt;p&gt;In an earlier &lt;a href=&quot;https://josiah.rs/posts/read-chunked-csv/josiahparry.com/post/write-chunked-csv&quot;&gt;posting&lt;/a&gt; I wrote about having to break a single csv into multiple csvs. In other scenarios one data set maybe provided as multiple a csvs.&lt;/p&gt;
+&lt;p&gt;Thankfully &lt;code&gt;purrr&lt;/code&gt; has a beautiful function called &lt;a rel=&quot;external&quot; href=&quot;https://purrr.tidyverse.org/reference/map.html&quot;&gt;&lt;code&gt;map_df()&lt;/code&gt;&lt;/a&gt; which will make this into a two liner. This process has essentially 3 steps.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Create a vector of all &lt;code&gt;.csv&lt;/code&gt; files that should be merged together.&lt;/li&gt;
+&lt;li&gt;Read each file using &lt;a rel=&quot;external&quot; href=&quot;https://readr.tidyverse.org/reference/read_delim.html&quot;&gt;&lt;code&gt;readr::read_csv()&lt;/code&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Combine each dataframe into one.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://purrr.tidyverse.org/reference/map.html&quot;&gt;&lt;code&gt;map_df()&lt;/code&gt;&lt;/a&gt; maps (applys) a function to each value of an object and produces a dataframe of all outputs.&lt;/p&gt;
+&lt;p&gt;For this example I will use the csvs I created in a previous tutorial utilizing a dataset from the Quantitative Social Science book.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;c&#39;&gt;# Get all csv file names &lt;/span&gt;
+&lt;span class=&#39;nv&#39;&gt;file_names&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/list.files.html&#39;&gt;list.files&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;../../static/data/chunk_data&quot;&lt;/span&gt;, pattern &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;\\.csv&quot;&lt;/span&gt;, full.names &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;kc&#39;&gt;TRUE&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;nv&#39;&gt;file_names&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [1] &quot;../../static/data/chunk_data/social_chunked_1.csv&quot; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [2] &quot;../../static/data/chunk_data/social_chunked_10.csv&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [3] &quot;../../static/data/chunk_data/social_chunked_11.csv&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [4] &quot;../../static/data/chunk_data/social_chunked_12.csv&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [5] &quot;../../static/data/chunk_data/social_chunked_13.csv&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [6] &quot;../../static/data/chunk_data/social_chunked_2.csv&quot; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [7] &quot;../../static/data/chunk_data/social_chunked_3.csv&quot; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [8] &quot;../../static/data/chunk_data/social_chunked_4.csv&quot; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;  [9] &quot;../../static/data/chunk_data/social_chunked_5.csv&quot; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [10] &quot;../../static/data/chunk_data/social_chunked_6.csv&quot; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [11] &quot;../../static/data/chunk_data/social_chunked_7.csv&quot; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [12] &quot;../../static/data/chunk_data/social_chunked_8.csv&quot; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; [13] &quot;../../static/data/chunk_data/social_chunked_9.csv&quot;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/library.html&#39;&gt;library&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;&lt;a href=&#39;https://tidyverse.tidyverse.org&#39;&gt;tidyverse&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;# apply &lt;/span&gt;
+&lt;span class=&#39;nv&#39;&gt;all_csvs&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://purrr.tidyverse.org/reference/map.html&#39;&gt;map_df&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;file_names&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;read_csv&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;5866&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Rows: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;25000&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Columns: &lt;/span&gt;&lt;span style=&#39;color: #0000BB;&#39;&gt;6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;──&lt;/span&gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Column specification&lt;/span&gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;────────────────────────────────────────────────────────────────&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;font-weight: bold;&#39;&gt;Delimiter:&lt;/span&gt; &quot;,&quot;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #BB0000;&#39;&gt;chr&lt;/span&gt; (2): sex, messages&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BB00;&#39;&gt;dbl&lt;/span&gt; (4): yearofbirth, primary2004, primary2006, hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Use `spec()` to retrieve the full column specification for this data.&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #00BBBB;&#39;&gt;ℹ&lt;/span&gt; Specify the column types or set `show_col_types = FALSE` to quiet this message.&lt;/span&gt;
+
+&lt;span class=&#39;c&#39;&gt;# preview the data&lt;/span&gt;
+&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/utils/head.html&#39;&gt;head&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;all_csvs&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;# A tibble: 6 × 6&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   sex    yearofbirth primary2004 messages   primary2006 hhsize&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt;   &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;chr&amp;gt;&lt;/span&gt;        &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;       &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt; &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;chr&amp;gt;&lt;/span&gt;            &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;  &lt;span style=&#39;color: #555555; font-style: italic;&#39;&gt;&amp;lt;dbl&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;1&lt;/span&gt; male          &lt;span style=&#39;text-decoration: underline;&#39;&gt;1&lt;/span&gt;941           0 Civic Duty           0      2&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;2&lt;/span&gt; female        &lt;span style=&#39;text-decoration: underline;&#39;&gt;1&lt;/span&gt;947           0 Civic Duty           0      2&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;3&lt;/span&gt; male          &lt;span style=&#39;text-decoration: underline;&#39;&gt;1&lt;/span&gt;951           0 Hawthorne            1      3&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;4&lt;/span&gt; female        &lt;span style=&#39;text-decoration: underline;&#39;&gt;1&lt;/span&gt;950           0 Hawthorne            1      3&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;5&lt;/span&gt; female        &lt;span style=&#39;text-decoration: underline;&#39;&gt;1&lt;/span&gt;982           0 Hawthorne            1      3&lt;/span&gt;
+&lt;span class=&#39;c&#39;&gt;#&amp;gt; &lt;span style=&#39;color: #555555;&#39;&gt;6&lt;/span&gt; male          &lt;span style=&#39;text-decoration: underline;&#39;&gt;1&lt;/span&gt;981           0 Control              0      3&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Chunking your csv</title>
+        <published>2018-10-27T00:00:00+00:00</published>
+        <updated>2018-10-27T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/write-chunked-csv/"/>
+        <id>https://josiah.rs/posts/write-chunked-csv/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/write-chunked-csv/">&lt;p&gt;Sometimes due to limitations of software, file uploads often have a row limit. I recently encountered this while creating texting campaigns using &lt;a href=&quot;https://josiah.rs/posts/write-chunked-csv/relaytxt.io&quot;&gt;Relay&lt;/a&gt;. Relay is a peer-to-peer texting platform. It has a limitation of 20k contacts per texting campaign. This is a limitation when running a massive Get Out the Vote (GOTV) texting initiative.&lt;/p&gt;
+&lt;p&gt;In order to solve this problem, a large csv must be split into multiple csv&#39;s for upload. Though this could be solved with excel and Google Sheets, who wants to labor over that?&lt;/p&gt;
+&lt;p&gt;Here I will go through the methodology of writing a csv into multiple. I will use data from the &lt;a rel=&quot;external&quot; href=&quot;https://www.google.com/search?q=quantitative+social+science&amp;amp;oq=quantitative+social+science&amp;amp;aqs=chrome..69i57j69i61j69i65j69i60l2j69i59.5035j0j1&amp;amp;sourceid=chrome&amp;amp;ie=UTF-8&quot;&gt;Quantitative Social Science&lt;/a&gt; book by Kosuke Imai.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;kr&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/library.html&#39;&gt;library&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;&lt;a href=&#39;https://tidyverse.tidyverse.org&#39;&gt;tidyverse&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nv&#39;&gt;social&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://readr.tidyverse.org/reference/read_delim.html&#39;&gt;read_csv&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;s&#39;&gt;&quot;https://raw.githubusercontent.com/kosukeimai/qss/master/CAUSALITY/social.csv&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;
+
+&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/dim.html&#39;&gt;dim&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;social&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;This dataset has 305k observations and 6 columns. For this example let&#39;s say we wanted to split this into files of 15,000 rows or fewer. We can use the following custom funciton:&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;write_csv_chunk&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;kr&#39;&gt;function&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;filepath&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;n&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;output_name&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;#123;&lt;/span&gt;
+  &lt;span class=&#39;nv&#39;&gt;df&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://readr.tidyverse.org/reference/read_delim.html&#39;&gt;read_csv&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;filepath&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;# 1. read original file&lt;/span&gt;
+  
+  &lt;span class=&#39;nv&#39;&gt;n_files&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/Round.html&#39;&gt;ceiling&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/nrow.html&#39;&gt;nrow&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;df&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;/&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;n&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;# 2. identify how many files to make&lt;/span&gt;
+  
+  &lt;span class=&#39;nv&#39;&gt;chunk_starts&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/seq.html&#39;&gt;seq&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;n&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;*&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;n_files&lt;/span&gt;, by &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;n&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;#  3. identify the rown number to start on&lt;/span&gt;
+  
+  &lt;span class=&#39;kr&#39;&gt;for&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;i&lt;/span&gt; &lt;span class=&#39;kr&#39;&gt;in&lt;/span&gt; &lt;span class=&#39;m&#39;&gt;1&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;:&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;n_files&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;#123;&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;# 4. iterate through the csv to write the files&lt;/span&gt;
+    &lt;span class=&#39;nv&#39;&gt;chunk_end&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;n&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;*&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;i&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;# 4a&lt;/span&gt;
+    &lt;span class=&#39;nv&#39;&gt;df_to_write&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://dplyr.tidyverse.org/reference/slice.html&#39;&gt;slice&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;df&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;chunk_starts&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;[&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;i&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;]&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;:&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;chunk_end&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;# 4b&lt;/span&gt;
+    &lt;span class=&#39;nv&#39;&gt;fpath&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/paste.html&#39;&gt;paste0&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;output_name&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;_&quot;&lt;/span&gt;, &lt;span class=&#39;nv&#39;&gt;i&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;.csv&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;# 4c&lt;/span&gt;
+    &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://readr.tidyverse.org/reference/write_delim.html&#39;&gt;write_csv&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;df_to_write&lt;/span&gt;,  &lt;span class=&#39;nv&#39;&gt;fpath&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;# 4d&lt;/span&gt;
+    &lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/message.html&#39;&gt;message&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nf&#39;&gt;&lt;a href=&#39;https://rdrr.io/r/base/paste.html&#39;&gt;paste0&lt;/a&gt;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;&lt;span class=&#39;nv&#39;&gt;fpath&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot; was written.&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt; &lt;span class=&#39;c&#39;&gt;# 4e&lt;/span&gt;
+  &lt;span class=&#39;o&#39;&gt;&amp;#125;&lt;/span&gt;
+&lt;span class=&#39;o&#39;&gt;&amp;#125;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;The function has a few steps. Let&#39;s walk through them. The step numbers are commented above.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Read in the csv.&lt;/li&gt;
+&lt;li&gt;Identify the number of files that will have to be created.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;This will be the number of rows of the data frame divided by the number of rows we want each file to have. This number will be rounded up to handle a remainder.&lt;/li&gt;
+&lt;li&gt;In this case &lt;code&gt;ceiling(nrow(social) / 15000)&lt;/code&gt; is equal to &lt;code&gt;ceiling(nrow(social) / 15000)&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+&lt;li&gt;Identify the row number to begin splitting the dataframe for each file.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;This will be a factor of our &lt;code&gt;n&lt;/code&gt; plus 1, but will never exceed the &lt;code&gt;nrow(df)&lt;/code&gt;,&lt;/li&gt;
+&lt;/ul&gt;
+&lt;ol&gt;
+&lt;li&gt;This is the fun part, writing our files. The number of iterations is the number of files.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;em&gt;4a&lt;/em&gt;: The ending row number is the iteration number multiplied by the number of rows.&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;4b&lt;/em&gt;: use &lt;a rel=&quot;external&quot; href=&quot;https://dplyr.tidyverse.org/reference/slice.html&quot;&gt;&lt;code&gt;slice()&lt;/code&gt;&lt;/a&gt; to cute the original data frame into the chunk beginning and chunk end&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;4c&lt;/em&gt;: Creating the file paththat will be written.&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;4d&lt;/em&gt;: Write the csv!&lt;/li&gt;
+&lt;li&gt;&lt;em&gt;4e&lt;/em&gt;: Print a message about the file being printed.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class=&quot;highlight&quot;&gt;
+&lt;pre class=&#39;chroma&#39;&gt;&lt;code class=&#39;language-r&#39; data-lang=&#39;r&#39;&gt;&lt;span class=&#39;nv&#39;&gt;soc_fpath&lt;/span&gt; &lt;span class=&#39;o&#39;&gt;&amp;lt;-&lt;/span&gt; &lt;span class=&#39;s&#39;&gt;&quot;https://raw.githubusercontent.com/kosukeimai/qss/master/CAUSALITY/social.csv&quot;&lt;/span&gt;
+&lt;span class=&#39;nf&#39;&gt;write_csv_chunk&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;(&lt;/span&gt;filepath &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;nv&#39;&gt;soc_fpath&lt;/span&gt;, n &lt;span class=&#39;o&#39;&gt;=&lt;/span&gt; &lt;span class=&#39;m&#39;&gt;25000&lt;/span&gt;, &lt;span class=&#39;s&#39;&gt;&quot;../../static/data/chunk_data/social_chunked&quot;&lt;/span&gt;&lt;span class=&#39;o&#39;&gt;)&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+&lt;p&gt;Now that we have these files split up, it will be good to know how to get them back into one piece! Check out my blog post on reading multiple csvs in as one data frame &lt;a href=&quot;https://josiah.rs/posts/write-chunked-csv/josiahparry.com/post/read-chunked-csv&quot;&gt;here&lt;/a&gt;.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

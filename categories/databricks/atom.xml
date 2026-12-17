@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - databricks</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/databricks/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2022-05-11T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/databricks/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Make your R scripts Databricks notebooks</title>
+        <published>2022-05-11T00:00:00+00:00</published>
+        <updated>2022-05-11T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/r-scripts-as-notebooks/"/>
+        <id>https://josiah.rs/posts/r-scripts-as-notebooks/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/r-scripts-as-notebooks/">&lt;p&gt;I&#39;ve never had a good reason to deviate from the canonical &lt;code&gt;.R&lt;/code&gt; file extension until today.&lt;/p&gt;
+&lt;p&gt;As you may have seen over the past few month from my numerous rage-tweets and &lt;a rel=&quot;external&quot; href=&quot;https://twitter.com/JosiahParry/status/1517195634293489664&quot;&gt;Databricks related threads&lt;/a&gt;, I&#39;ve been doing &lt;em&gt;a lot&lt;/em&gt; of work getting figuring out Databricks as an R user so we can get onboard with adoption here at NPD.&lt;/p&gt;
+&lt;p&gt;One of my biggest qualms about Databricks is that it&#39;s tailored to their notebooks. The notebooks get magical superpowers that aren&#39;t available anywhere else. Notebooks get root permissions, they have access to &lt;code&gt;dbutils&lt;/code&gt;, and are the only thing that can actually be scheduled by Databricks outside of a jar file or SparkSQL code.&lt;/p&gt;
+&lt;p&gt;I&#39;ve spent quite a bit of time thinking about how we can schedule R scripts through a notebook. If you&#39;re wondering, have the notebook kickoff the R script with a shell command.&lt;/p&gt;
+&lt;p&gt;But, alas, I&#39;ve learned something today. If you connect your Git repo to Databricks through their &lt;code&gt;&quot;Repos&quot;&lt;/code&gt;, you can have your R scripts be accessible as notebooks with quite literally only two changes.&lt;/p&gt;
+&lt;p&gt;First, R scripts need to have the less-preferable, though equally functional, file extension &lt;code&gt;.r&lt;/code&gt;. Second, the first line of the script should be a comment that says &lt;code&gt;# Databricks notebook source&lt;/code&gt;. And that&#39;s it. Then once the git repo has been connected, it will recognize those as notebooks.&lt;/p&gt;
+&lt;p&gt;If you want to create cells in your code write a comment &lt;code&gt;# COMMAND ----------&lt;/code&gt;—that&#39;s 10 hyphens at the end.&lt;/p&gt;
+&lt;p&gt;If you create a file &lt;code&gt;main.r&lt;/code&gt; which contains the body&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# Databricks notebook source&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;print(&amp;quot;Hello world&amp;quot;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# COMMAND ---------&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;print(&amp;quot;Databricks! I&amp;#39;ve figured you out—sorta....&amp;quot;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# COMMAND ---------&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;print(&amp;quot;I feel powerful.&amp;quot;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You will have an R script that is recognized as a notebook by Databricks that can be scheduled using Databricks&#39; scheduling wizard.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

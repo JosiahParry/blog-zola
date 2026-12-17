@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - ai</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/ai/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-12-07T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/ai/atom.xml</id>
+    <entry xml:lang="en">
+        <title>An LLM and a dream</title>
+        <published>2026-12-07T00:00:00+00:00</published>
+        <updated>2026-12-07T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/cran-vibe-pkgs/"/>
+        <id>https://josiah.rs/posts/cran-vibe-pkgs/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/cran-vibe-pkgs/">&lt;p&gt;R has jumped back to the top 10 of the &lt;a rel=&quot;external&quot; href=&quot;https://www.tiobe.com/tiobe-index/&quot;&gt;TIOBE
+index&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;There is no doubt in my mind that that is because of the growing
+ubiquity of LLMs used for development purposes.&lt;/p&gt;
+&lt;p&gt;I’m so old that I can remember when &lt;a rel=&quot;external&quot; href=&quot;https://github.com/features/copilot&quot;&gt;GitHub
+copilot&lt;/a&gt; and inline code assistants
+were “the future.”&lt;/p&gt;
+&lt;p&gt;Well, the future is here and it consist of &lt;s&gt;yelling at&lt;/s&gt; asking
+&lt;a rel=&quot;external&quot; href=&quot;https://claude.ai/&quot;&gt;Claude&lt;/a&gt; or &lt;a rel=&quot;external&quot; href=&quot;https://openai.com/codex/&quot;&gt;Codex&lt;/a&gt;
+politely to make an R package with clear (or maybe not even clear)
+guidelines.&lt;/p&gt;
+&lt;div class=&quot;alert-warning&quot;&gt;
+&lt;h2 id=&quot;hot-pepper-hot-take-hot-face&quot;&gt;🌶️ Hot Take!! 🥵&lt;/h2&gt;
+&lt;p&gt;This is actually a good thing.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;People made the claim that R isn’t innovative. Okay—maybe the base
+language is stuck in “compatability with S” land. But R developers? Some
+of the most ingenius people I’ve ever encountered on the internet. The
+success of &lt;a rel=&quot;external&quot; href=&quot;https://dplyr.tidyverse.org/&quot;&gt;dplyr&lt;/a&gt;,
+&lt;a rel=&quot;external&quot; href=&quot;https://ggplot2.tidyverse.org/&quot;&gt;ggplot&lt;/a&gt;,
+&lt;a rel=&quot;external&quot; href=&quot;https://r-spatial.github.io/sf/&quot;&gt;sf&lt;/a&gt;, the
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/tylermorganwall&quot;&gt;rayverse&lt;/a&gt; etc. are a testament to
+that.&lt;/p&gt;
+&lt;p&gt;But now, we are seeing that CRAN package submissions are &lt;strong&gt;sky
+rocketing!&lt;/strong&gt; Publish a package to CRAN has historically been a hurdle
+that prevented all but the most committed to the craft to submit their
+packages. Now, with a few dollars, an LLM, and a dream, almost anything
+can be submittd to CRAN. Claude, the sycophantic model of choice for
+most—myself included—is more than happy to take the reins of your
+machine&lt;/p&gt;
+&lt;div class=&quot;aside&quot;&gt;
+&lt;p&gt;btw, that clanker 🤖, Claude, has taken to calling my machines it “my
+laptop” far too often for my own comfort. The singularity is near.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;So much so that the response time from CRAN is at nearly 1 month. As of
+today Dec 7th, 2026, packages in the &lt;a rel=&quot;external&quot; href=&quot;https://r-hub.github.io/cransays/&quot;&gt;&lt;strong&gt;newbies&lt;/strong&gt;
+folder&lt;/a&gt; are up to 26 days old.&lt;/p&gt;
+&lt;h2 id=&quot;a-human-in-the-loop&quot;&gt;A human in the loop&lt;/h2&gt;
+&lt;p&gt;CRAN, as we all know, is run on the work of volunteers. It is, as I
+suspect, a largely thankless job. And it can only be getting made more
+difficult by the voracity of R packages being submitted to CRAN.&lt;/p&gt;
+&lt;p&gt;I cannot comprehend how CRAN can keep up with this work without some
+sort of automation and crow-sourcing. &lt;strong&gt;No, LLM assisted package review
+is not an option!!!!&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id=&quot;a-pivotal-moment&quot;&gt;A pivotal moment&lt;/h2&gt;
+&lt;p&gt;I think today we are at a pivotal moment for R. R can continue to grow
+by unburdening developers of the CRAN scaries. However, CRAN now has
+their own scaries to contend with.&lt;/p&gt;
+&lt;p&gt;Your ingenuity can be unleashed. But also, be careful that what your
+robot may make can aboslutely be complete and total slop. Make sure that
+whatever you publish to CRAN is worth their time and their resources.&lt;/p&gt;
+&lt;h2 id=&quot;donate&quot;&gt;Donate!!&lt;/h2&gt;
+&lt;p&gt;Naturally, one thing that you can do is to &lt;strong&gt;donate&lt;/strong&gt;! Forego one cup of
+joe ☕️ and donate to the &lt;a rel=&quot;external&quot; href=&quot;https://www.r-project.org/foundation/donations.html&quot;&gt;R
+Foundation&lt;/a&gt;!&lt;/p&gt;
+&lt;p&gt;Or, if you have influence at your organization, consider becoming a
+member of the &lt;a rel=&quot;external&quot; href=&quot;https://r-consortium.org/&quot;&gt;R Consortium&lt;/a&gt;. Members of the
+R Consortium directly fund the Grants program. You can thank the R
+Consortium’s grant program for some of your favorite R-related tooling
+and social infrastructure:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://rladies.org/&quot;&gt;R Ladies&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://r-spatial.github.io/sf/&quot;&gt;sf&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://dbi.r-dbi.org/&quot;&gt;DBI&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://r-universe.dev/&quot;&gt;R-universe&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://extendr.rs&quot;&gt;extendr&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://r-spatial.github.io/stars/&quot;&gt;stars&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://luukvdmeer.github.io/sfnetworks/&quot;&gt;sfnetworks&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;And personally, I was just awarded a grant for
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/JosiahParry/geoarrowrs/&quot;&gt;{geoarrowrs}&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;what-do-we-do&quot;&gt;What do we do?&lt;/h2&gt;
+&lt;p&gt;Great question! I am SO glad you asked!&lt;/p&gt;
+&lt;p&gt;Well, for one, we can make all of the &lt;a rel=&quot;external&quot; href=&quot;https://cran.r-project.org/web/packages/policies.html&quot;&gt;extra
+checks&lt;/a&gt; that CRAN
+volunteers do manually part of &lt;code&gt;R CMD check&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;I think there should be an official and codified way to bring in new
+CRAN volunteers focused strictly on reviews of new packages (I would be
+more than happy in case you’re reading this 👀).&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Require&lt;/strong&gt; a public Git / version control system (VCS) url on R
+packages! This way everyone can be able to look at the source of the
+package, contribute, and make changes as we see fit. There are a
+surprising amount of packages that &lt;strong&gt;do not&lt;/strong&gt; have this and when they
+are orphaned it becomes even more scary.&lt;/p&gt;
+&lt;h2 id=&quot;further-reading&quot;&gt;Further reading&lt;/h2&gt;
+&lt;p&gt;In June, 2026, R legend &lt;a rel=&quot;external&quot; href=&quot;https://rworks.dev/&quot;&gt;Joseph Rickert&lt;/a&gt; wrote &lt;a rel=&quot;external&quot; href=&quot;https://rworks.dev/posts/too-many-R-packages/&quot;&gt;New
+CRAN Packages: signal or
+noise?&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Surprisingly, there is an &lt;a rel=&quot;external&quot; href=&quot;https://ideaverse.ai/blog/too-many-r-packages-cran-submissions-surge-but-quality-lags-mqs8wyic&quot;&gt;AI generated blog
+post&lt;/a&gt;
+that I genuinely enjoyed reading on this very subject!&lt;/p&gt;
+&lt;p&gt;Also, &lt;a rel=&quot;external&quot; href=&quot;https://fosstodon.org/@Lluis_Revilla&quot;&gt;Lluis Revilla&lt;/a&gt; has a lot of
+great writing on this subject. I recommend following them and reading
+their great &lt;a rel=&quot;external&quot; href=&quot;https://llrs.dev/&quot;&gt;data-driven posts&lt;/a&gt;.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

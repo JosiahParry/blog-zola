@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - gpl</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/gpl/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-02-23T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/gpl/atom.xml</id>
+    <entry xml:lang="en">
+        <title>GPL is holding R back</title>
+        <published>2026-02-23T00:00:00+00:00</published>
+        <updated>2026-02-23T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/gpl-cost/"/>
+        <id>https://josiah.rs/posts/gpl-cost/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/gpl-cost/">&lt;p&gt;Over the course of the 4 years and then some years I’ve worked at Esri,
+I have been championing the support and integration of R here. I’d like
+to think I’ve had some success doing so. However, one thing keeps coming
+up—the &lt;strong&gt;GPL&lt;/strong&gt; license.&lt;/p&gt;
+&lt;h2 id=&quot;r-arcgis-pro&quot;&gt;R &amp;amp; ArcGIS Pro&lt;/h2&gt;
+&lt;p&gt;Our package &lt;code&gt;{arcgisbinding}&lt;/code&gt; links to ArcGIS Pro. This alone was a feat
+that took hours of legal consultation, individual championing, and
+outreach to the R community. This all predates my time at Esri (and was
+actually released when I was an undergraduate!).&lt;/p&gt;
+&lt;p&gt;Due to the GPL we cannot ship R or arcgisbinding in ArcGIS Pro—and then
+a litany of internal reasonings too that are entirely unrelated!&lt;/p&gt;
+&lt;p&gt;Many tools in ArcGIS Pro were inspired by and verified against open
+source R packages. But much of the use of R ends there.&lt;/p&gt;
+&lt;h2 id=&quot;the-real-cost&quot;&gt;The Real Cost&lt;/h2&gt;
+&lt;p&gt;I want to make the (fairly uncontroversial, I think) point that&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;GPL is holding R back.&lt;/strong&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;I am working to push through a new top secret 🕵️‍♂️product &lt;strong&gt;idea&lt;/strong&gt; (note:
+&lt;em&gt;idea&lt;/em&gt; not product, even) that would enhance the way we support R.&lt;/p&gt;
+&lt;p&gt;This week alone, I count at least 11 people who have had to dedicate
+multiple hours discussing, documenting, outlining, arguing about &lt;strong&gt;if&lt;/strong&gt;
+and &lt;strong&gt;how&lt;/strong&gt; we can use R due to the GPL license.&lt;/p&gt;
+&lt;div class=&quot;alert-note&quot;&gt;
+&lt;p&gt;This has cost the business &lt;strong&gt;thousands&lt;/strong&gt; (maybe even a ten thousand or
+more) of dollars.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;In no way is this a “oh, no! poor company!”&lt;/p&gt;
+&lt;h2 id=&quot;who-actually-loses&quot;&gt;Who Actually Loses&lt;/h2&gt;
+&lt;p&gt;What this means, is that supporting the scientists at NOAA, EPA, USDA,
+the Forest Service, our homie &lt;a rel=&quot;external&quot; href=&quot;https://github.com/elipousson&quot;&gt;Eli
+Pousson&lt;/a&gt; at the City of Baltimore, the
+analysts of the Penobscot, Muscogee, Cherokee, Skokomish, and other
+nations of the &lt;a rel=&quot;external&quot; href=&quot;https://www.tribalexchangenetwork.org/&quot;&gt;tribal exchange
+network&lt;/a&gt; (shouts out &lt;a rel=&quot;external&quot; href=&quot;https://www.linkedin.com/in/angie-reed-a26b5635/&quot;&gt;Angie
+Reed&lt;/a&gt;, btw), and the
+DoT, and, and, and… all of those who love and rely on R, gets stopped
+before it starts!&lt;/p&gt;
+&lt;p&gt;But I’m pig-headed 🐷 and love the R community and I want to see R be
+more available to spatial analysts everywhere. But in order to support
+R, I have to &lt;em&gt;fight&lt;/em&gt; R itself.&lt;/p&gt;
+&lt;h2 id=&quot;the-path-forward&quot;&gt;The Path Forward&lt;/h2&gt;
+&lt;p&gt;If this was an MIT, or BSD-3, or Apache-2, or other more permissive
+licenses, this wouldn’t be as much of a problem.&lt;/p&gt;
+&lt;p&gt;While I know there are people out there who will say &lt;em&gt;“skill issue,”&lt;/em&gt;
+I’d like to recognize that it’s not that simple. Business have concerns
+that, for better or worse, are legitimate.&lt;/p&gt;
+&lt;p&gt;There’s a balance to be struck that emphasizes the importance of the
+&lt;strong&gt;software protected by&lt;/strong&gt; the GPL license but also &lt;strong&gt;enables
+businesses&lt;/strong&gt; to use the software without having to give up their secret
+sauce 🍔.&lt;/p&gt;
+&lt;p&gt;I don’t think the GPL is it.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

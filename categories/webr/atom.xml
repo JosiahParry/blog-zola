@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - webr</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/webr/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2025-04-30T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/webr/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Building local packages for WebR</title>
+        <published>2025-04-30T00:00:00+00:00</published>
+        <updated>2025-04-30T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/building-for-webr/"/>
+        <id>https://josiah.rs/posts/building-for-webr/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/building-for-webr/">&lt;p&gt;We’ve recently &lt;a rel=&quot;external&quot; href=&quot;https://github.com/extendr/rextendr/pull/431&quot;&gt;added WebR
+support&lt;/a&gt; for
+&lt;a rel=&quot;external&quot; href=&quot;https://extendr.github.io/&quot;&gt;extendr&lt;/a&gt;.&lt;/p&gt;
+&lt;div class=&quot;alert-tip&quot;&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://docs.r-wasm.org/webr/latest/&quot;&gt;WebR&lt;/a&gt; is a distribution of the R
+programming language that runs natively in
+&lt;a rel=&quot;external&quot; href=&quot;https://webassembly.org/&quot;&gt;WebAssembly&lt;/a&gt;. WebAssembly is binary format
+that runs directly in the browser.&lt;/p&gt;
+&lt;p&gt;Using WebR means that R can be used directly by the browser /
+&lt;a rel=&quot;external&quot; href=&quot;https://developer.mozilla.org/en-US/docs/Web/JavaScript&quot;&gt;JavaScript&lt;/a&gt;
+without a backend server running R for you.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Typically, folks rely on &lt;a rel=&quot;external&quot; href=&quot;https://r-universe.dev/&quot;&gt;R-universe&lt;/a&gt; to build
+their packages for WebR. However, compiled packages require a bit more
+work. Figuring out how to build a package for WebR locally was
+surprsingly confusing and also very straightfoward.&lt;/p&gt;
+&lt;p&gt;I’ve releaned how to do this a few times now. Here is how it is done:&lt;/p&gt;
+&lt;h2 id=&quot;how-to-build-for-webr&quot;&gt;How to build for WebR&lt;/h2&gt;
+&lt;p&gt;The easiest way to build a local package for WebR is using the Docker
+image.&lt;/p&gt;
+&lt;p&gt;To do so, cd into your R package you want to build. Then spin up the
+Docker image and then enter R from inside of the container.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;docker&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; run&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;it&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;-rm&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;v&lt;/span&gt;&lt;span&gt; $&lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt;PWD&lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;/output:/output&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;w&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; /output&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; ghcr.io/r-wasm/webr:main&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;R&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Then from R inside of the container, run &lt;code&gt;rwasm::build(&quot;.&quot;)&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;That’s it!&lt;/p&gt;
+&lt;p&gt;Thanks to &lt;a rel=&quot;external&quot; href=&quot;https://github.com/r-wasm/rwasm/issues/50#issuecomment-2827097396&quot;&gt;George
+Stagg&lt;/a&gt;
+for helping with this!&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Caching WebR from CDN</title>
+        <published>2024-06-13T00:00:00+00:00</published>
+        <updated>2024-06-13T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/caching-webr/"/>
+        <id>https://josiah.rs/posts/caching-webr/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/caching-webr/">&lt;p&gt;I am developing Rust bindings to &lt;a rel=&quot;external&quot; href=&quot;https://webr.r-wasm.org/&quot;&gt;WebR&lt;/a&gt;.
+Because WebR is not compiled for WASI and only WebAssembly, native Rust
+bindings are not possible. Instead, bindings are done through
+&lt;a rel=&quot;external&quot; href=&quot;https://rustwasm.github.io/docs/wasm-bindgen/&quot;&gt;wasm-bindgen&lt;/a&gt; which
+creates bindings to JavaScript.&lt;/p&gt;
+&lt;p&gt;The WIP Rust crate is called
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/JosiahParry/webr-js-rs/&quot;&gt;&lt;code&gt;webr-js-rs&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;div class=&quot;alert-tip&quot;&gt;
+&lt;p&gt;I’m building these bindings to support
+&lt;strong&gt;&lt;a rel=&quot;external&quot; href=&quot;https://flrsh.dev/&quot;&gt;flrsh.dev&lt;/a&gt;&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;Sign up for an account to be notified when I launch our first course (a
+deep dive on DuckDB)!&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;code&gt;webr-js-rs&lt;/code&gt; works &lt;em&gt;only&lt;/em&gt; on wasm targets.&lt;/p&gt;
+&lt;div class=&quot;alert-note&quot;&gt;
+&lt;ul&gt;
+&lt;li&gt;See &lt;a rel=&quot;external&quot; href=&quot;https://hacks.mozilla.org/2019/03/standardizing-wasi-a-webassembly-system-interface/&quot;&gt;this informative blog
+post&lt;/a&gt;
+from Mozilla on what WASI is.&lt;/li&gt;
+&lt;li&gt;There is an &lt;a rel=&quot;external&quot; href=&quot;https://github.com/r-wasm/webr/issues/166&quot;&gt;outstanding
+issue&lt;/a&gt; on the WebR GitHub.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;p&gt;The problem I was encountering:&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;WebR wasn’t caching the binaries!&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Turns out that this is because my code had this:&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;rust&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-l-i z-d-15 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-13 z-l-i z-d-15 z-d-i&quot;&gt;wasm_bindgen&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-13 z-l-i z-d-15 z-d-i&quot;&gt;module &lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;https://webr.r-wasm.org/latest/webr.mjs&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;]&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;I brought this issue up in a GitHub issue.
+&lt;a rel=&quot;external&quot; href=&quot;https://github.com/georgestagg&quot;&gt;@GeorgeStagg&lt;/a&gt; pointed out&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;“The webR CDN assets under /latest/ are intentionally served with
+Cache-Control: no-cache so that the latest commit is always downloaded
+by the browser.”&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;This makes sense! It means since there is no cache instruction, it will
+fetch the binaries every time! Instead he recommended to use a tagged
+version&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;“The longer-term builds under e.g. /v0.3.3/ are served with the HTTP
+header cache-control: max-age=604800, and so the webR assets should
+automatically be &lt;strong&gt;cached by browsers for 1 week&lt;/strong&gt;.”&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;👆🏼 emphasis mine.&lt;/p&gt;
+&lt;p&gt;This works! So I’ve changed webr-js-rs to use a fixed version.&lt;/p&gt;
+&lt;p&gt;The one challenge with this, though, is that even though the binaries
+are cached, the R session will be restarted from scratch if the browser
+is refreshed. So that is something I need to figure out next!&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - prod</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/prod/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2025-05-12T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/prod/atom.xml</id>
+    <entry xml:lang="en">
+        <title>https with `{plumber}` using Caddy</title>
+        <published>2025-05-12T00:00:00+00:00</published>
+        <updated>2025-05-12T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/plumber-caddy-https/"/>
+        <id>https://josiah.rs/posts/plumber-caddy-https/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/plumber-caddy-https/">&lt;p&gt;Say you have a plumber API and you need to serve it over https. You can
+do this by spinning up a Docker container in something like
+&lt;a rel=&quot;external&quot; href=&quot;https://digitalocean.com/&quot;&gt;DigitalOcean&lt;/a&gt;, &lt;a rel=&quot;external&quot; href=&quot;https://render.com&quot;&gt;Render&lt;/a&gt;,
+&lt;a rel=&quot;external&quot; href=&quot;https://heroku.com&quot;&gt;Heroku&lt;/a&gt;, or &lt;a rel=&quot;external&quot; href=&quot;https://aws.amazon.com/ecs&quot;&gt;AWS ECS&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;If you have you own server, you may want to use that instead. The most
+common way to do this is by using a &lt;a rel=&quot;external&quot; href=&quot;https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/&quot;&gt;&lt;strong&gt;reverse
+proxy&lt;/strong&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://caddyserver.com/&quot;&gt;Caddy&lt;/a&gt; is the simplest reverse proxy I am
+aware of.&lt;/p&gt;
+&lt;h2 id=&quot;the-plumber-api&quot;&gt;The Plumber API&lt;/h2&gt;
+&lt;p&gt;Below we define a simple plumber API. Save this file to &lt;code&gt;plumber.R&lt;/code&gt;.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;plumber&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;pr&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  pr_get&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;/echo&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; function&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;msg&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;    list&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;msg&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; paste0&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;The message is: &amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; msg&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  }&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  pr_get&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;/sum&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; function&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;a&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; b&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;    as.numeric&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;a&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; as.numeric&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;b&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  }&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  pr_run&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;port&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 8888&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;serving-with-https&quot;&gt;Serving with https&lt;/h2&gt;
+&lt;p&gt;Reverse proxies are typically the most common way of adding https to a
+site. Many organization use &lt;a rel=&quot;external&quot; href=&quot;https://nginx.org/&quot;&gt;nginx&lt;/a&gt;. Though for
+simplicity I recommend Caddy.&lt;/p&gt;
+&lt;p&gt;Caddy automatically implements https by default.&lt;/p&gt;
+&lt;p&gt;The below &lt;code&gt;Caddyfile&lt;/code&gt; will serve the plumber API over https. It takes
+any requests to &lt;code&gt;localhost&lt;/code&gt; and passes the request to the plumber API on
+port &lt;code&gt;8888&lt;/code&gt;, captures the response and sends it back to the client.&lt;/p&gt;
+&lt;div class=&quot;alert-tip&quot;&gt;
+&lt;p&gt;The https protocol requires binding to port 443.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Save this as &lt;code&gt;Caddyfile&lt;/code&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# serve the plumber API over HTTPS&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;localhost:443 {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    reverse_proxy localhost:8888&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;running-the-api-proxy&quot;&gt;Running the API &amp;amp; proxy&lt;/h2&gt;
+&lt;p&gt;To serve the plumber API via Caddy you need to start both processes.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;R&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;f&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; plumber.R&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-4&quot;&gt; &amp;amp;&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; caddy&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; run&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This will run the plumber API in the background and then the caddy
+process.&lt;/p&gt;
+&lt;h2 id=&quot;generalizing&quot;&gt;Generalizing&lt;/h2&gt;
+&lt;p&gt;Note that these are instructions specifically for using Caddy. However
+this point genealizes to all reverse proxies. They likely require more
+boiler plate, but will work just as well.&lt;/p&gt;
+&lt;h2 id=&quot;resources&quot;&gt;Resources&lt;/h2&gt;
+&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https://www.andrewheiss.com/&quot;&gt;Andrew Heiss&lt;/a&gt; has a really great &lt;a rel=&quot;external&quot; href=&quot;https://github.com/andrewheiss/docker-plumber-caddy&quot;&gt;demo
+repository&lt;/a&gt; that is
+a much more advanced version of this that uses
+&lt;a rel=&quot;external&quot; href=&quot;https://www.docker.com/&quot;&gt;Docker&lt;/a&gt; and &lt;a rel=&quot;external&quot; href=&quot;https://docs.docker.com/compose/&quot;&gt;Docker
+Compose&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Use &lt;a rel=&quot;external&quot; href=&quot;https://github.com/JosiahParry/valve&quot;&gt;Valve&lt;/a&gt; to scale your plumber
+API and apply the same principles.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>{duckdb} or {duckplyr}? </title>
+        <published>2024-05-24T00:00:00+00:00</published>
+        <updated>2024-05-24T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/duckdb-and-r/"/>
+        <id>https://josiah.rs/posts/duckdb-and-r/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/duckdb-and-r/">&lt;p&gt;I’ve been diving pretty deep into DuckDB. It has shown that it has great
+utility for the vast majority of mid to large scale data analysis
+tasks—I’m talking Gigabytes not Petabytes. In particular, &lt;a rel=&quot;external&quot; href=&quot;https://github.com/krlmlr&quot;&gt;Kirill
+Müller&lt;/a&gt; of &lt;a rel=&quot;external&quot; href=&quot;https://cynkra.com/&quot;&gt;Cynkra&lt;/a&gt;, has
+been doing great work in bringing DuckDB to the R community.&lt;/p&gt;
+&lt;p&gt;Today, this takes the form of two R packages:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://r.duckdb.org/&quot;&gt;&lt;code&gt;{duckdb}&lt;/code&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https://duckdblabs.github.io/duckplyr/&quot;&gt;&lt;code&gt;{duckplyr}&lt;/code&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;I think the R community would &lt;strong&gt;benefit greatly&lt;/strong&gt; by adopting DuckDB
+into their analytic workflows. It can used to make highly performant
+shiny applications or just speed up your workflow.&lt;/p&gt;
+&lt;p&gt;For example, here is a demo of a Shiny application filtering, plotting,
+and visualizing 4.5 million records very quickly!&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://raw.githubusercontent.com/ricochet-rs/flrsh-lessons/main/duckdb-deep-dive/project/final-app.gif&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;y-all-keep-asking-me-duckdb-or-duckplyr&quot;&gt;Y’all keep asking me &lt;code&gt;{duckdb}&lt;/code&gt; or &lt;code&gt;{duckplyr}&lt;/code&gt;&lt;/h2&gt;
+&lt;p&gt;and before I tell you what my answer is, I’ll tell you why I’m bullish
+on DuckDB. I won’t ramble on details.&lt;/p&gt;
+&lt;div class=&quot;alert-tip&quot; collapse=&quot;true&quot;&gt;
+&lt;h2 id=&quot;jargon-giraffe-giraffe-bullish&quot;&gt;Jargon giraffe 🦒: bullish!&lt;/h2&gt;
+&lt;p&gt;Bullish is a term that is associated with a growing stock market. Think
+of the upward motion of their horns. People who are “bullish” would
+spend more money in the stock market expecting its prices to continue to
+rise and thus make more moneyyy 💸💸💸&lt;/p&gt;
+&lt;/div&gt;
+&lt;h2 id=&quot;why-duckdb&quot;&gt;Why DuckDB?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Supports &lt;strong&gt;larger-than-memory&lt;/strong&gt; workloads&lt;/li&gt;
+&lt;li&gt;Columnar vectorized operations means &lt;strong&gt;operating only on the data you
+need&lt;/strong&gt; to and more of it and faster!&lt;/li&gt;
+&lt;li&gt;Tight &lt;a rel=&quot;external&quot; href=&quot;https://arrow.apache.org/docs/r/&quot;&gt;Apache Arrow&lt;/a&gt; integration!&lt;/li&gt;
+&lt;li&gt;Supports &lt;a rel=&quot;external&quot; href=&quot;https://substrait.io/&quot;&gt;Substrait&lt;/a&gt; for database agnostic
+query plans&lt;/li&gt;
+&lt;li&gt;Runs in the browser (think
+&lt;a rel=&quot;external&quot; href=&quot;https://shinylive.io/r/examples/&quot;&gt;ShinyLive&lt;/a&gt; + DuckDB means fast
+compute all running in the browser without a Shiny server)&lt;/li&gt;
+&lt;li&gt;_ It is stupid fast_&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;my-verdict&quot;&gt;My verdict?&lt;/h2&gt;
+&lt;p&gt;The thing that is most important, in my opinion, for DuckDBs ability to
+be useful to the R community is its ability to work on data that is
+larger than RAM. &lt;a rel=&quot;external&quot; href=&quot;https://duckdb.org/2024/03/29/external-aggregation.html&quot;&gt;Read this awesome blog
+post&lt;/a&gt;.&lt;/p&gt;
+&lt;div class=&quot;display-1&quot;&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Use &lt;code&gt;{duckdb}&lt;/code&gt;!!!&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;/div&gt;
+&lt;h3 id=&quot;duckplyr&quot;&gt;&lt;code&gt;{duckplyr}&lt;/code&gt;&lt;/h3&gt;
+&lt;p&gt;The R package &lt;code&gt;{duckplyr}&lt;/code&gt; is a &lt;strong&gt;drop in replacement for dplyr&lt;/strong&gt;.
+duckplyr operates only on data.frame objects and, as of today, only
+works with in memory data. This means it is limited to the size of your
+machine’s RAM.&lt;/p&gt;
+&lt;h3 id=&quot;duckdb&quot;&gt;&lt;code&gt;{duckdb}&lt;/code&gt;&lt;/h3&gt;
+&lt;p&gt;&lt;code&gt;{duckdb}&lt;/code&gt;, on the other hand, is a
+&lt;a rel=&quot;external&quot; href=&quot;https://dbi.r-dbi.org/reference/index.html&quot;&gt;&lt;code&gt;{DBI}&lt;/code&gt;&lt;/a&gt; extension package.
+This means that you can use DBI functions to write standard SQL. But it
+also means that you can use use tables in your DuckDB database with
+dplyr (via dbplyr).&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;{duckdb}&lt;/code&gt; allows you to write standard dplyr code and create lazy
+tables that can be combined to make even lazier code! Moreover, you can
+utilize the &lt;strong&gt;out-of-core&lt;/strong&gt; processing capabilities with DuckDB using
+&lt;code&gt;{duckdb}&lt;/code&gt; and, to me, that is the whole selling point.&lt;/p&gt;
+&lt;p&gt;If performance is your objective and you, for some reason, refuse to use
+the out-of-core capabilities of DuckDB, you should just use &lt;code&gt;data.table&lt;/code&gt;
+via &lt;code&gt;dtplyr&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;getting-started-with-duckdb-r&quot;&gt;Getting started with DuckDB &amp;amp; R&lt;/h2&gt;
+&lt;p&gt;Using DuckDB as a database backend for dplyr is pretty much the same as
+anything other backend you might use. Very similar code to what I’ll
+show you can be used to run code on Apache Spark or Postgres.&lt;/p&gt;
+&lt;div class=&quot;alert-note&quot; collapse=&quot;true&quot;&gt;
+&lt;h2 id=&quot;sob-crying-just-use-postgres&quot;&gt;😭 * crying * just use postgres&lt;/h2&gt;
+&lt;blockquote class=&quot;twitter-tweet&quot;&gt;
+&lt;p lang=&quot;en&quot; dir=&quot;ltr&quot;&gt;
+&lt;p&gt;me, sobbing: just use postgres
+&lt;a href=&quot;https://t.co/rJ4JcZJ4Zj&quot;&gt;https://t.co/rJ4JcZJ4Zj&lt;/a&gt;&lt;/p&gt;
+&lt;/p&gt;
+&lt;p&gt;— Jacob Matson (@matsonj)
+&lt;a href=&quot;https://twitter.com/matsonj/status/1793681468134445371?ref_src=twsrc%5Etfw&quot;&gt;May
+23, 2024&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;script async src=&quot;https://platform.twitter.com/widgets.js&quot; charset=&quot;utf-8&quot;&gt;&lt;/script&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;|￣￣￣￣￣￣￣￣￣￣￣￣￣￣|&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    Just use Postgres    &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;|＿＿＿＿＿＿＿＿＿＿＿＿＿＿|&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;       \ (•◡•) / &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        \     /&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;h3 id=&quot;create-a-duckdb-driver&quot;&gt;Create a DuckDB driver&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;Load duckdb: &lt;code&gt;library(duckdb)&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Create a database driver &lt;code&gt;duckdb()&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;duckdb&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Loading required package: DBI&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# This uses **in memory** database which is limited by RAM&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;drv&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; duckdb&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# this creates a persistent database which allows DuckDB to&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# perform **larger-than-memory** workloads&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;drv&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; duckdb&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;tempfile&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;fileext&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;.duckdb&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;drv&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;duckdb_driver dbdir=&amp;#39;/private/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T/RtmpUFMKNa/file10be84c0a3ff2.duckdb&amp;#39; read_only=FALSE bigint=numeric&amp;gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;ol start=&quot;3&quot;&gt;
+&lt;li&gt;Create a database connection object&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;con&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; dbConnect&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;drv&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;con&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;duckdb_connection 4ccd0 driver=&amp;lt;duckdb_driver dbdir=&amp;#39;/private/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T/RtmpUFMKNa/file10be84c0a3ff2.duckdb&amp;#39; read_only=FALSE bigint=numeric&amp;gt;&amp;gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;ol start=&quot;4&quot;&gt;
+&lt;li&gt;Import some data from somewhere&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Here we will download a medium sized csv and import it.&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;tmp&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; tempfile&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;fileext&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;.csv&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;download.file&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;  &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;https://raw.githubusercontent.com/ricochet-rs/flrsh-lessons/main/data/houses1990.csv&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  tmp&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;housing&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; tbl_file&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;con&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; tmp&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;housing&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# Source:   SQL [?? x 9]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# Database: DuckDB 1.4.1 [josiahparry@Darwin 24.0.0:R 4.6.0//private/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T/RtmpUFMKNa/file10be84c0a3ff2.duckdb]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;   houseValue income houseAge rooms bedrooms population households latitude&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        &amp;lt;dbl&amp;gt;  &amp;lt;dbl&amp;gt;    &amp;lt;dbl&amp;gt; &amp;lt;dbl&amp;gt;    &amp;lt;dbl&amp;gt;      &amp;lt;dbl&amp;gt;      &amp;lt;dbl&amp;gt;    &amp;lt;dbl&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 1     452600   8.33       41   880      129        322        126     37.9&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 2     358500   8.30       21  7099     1106       2401       1138     37.9&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 3     352100   7.26       52  1467      190        496        177     37.8&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 4     341300   5.64       52  1274      235        558        219     37.8&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 5     342200   3.85       52  1627      280        565        259     37.8&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 6     269700   4.04       52   919      213        413        193     37.8&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 7     299200   3.66       52  2535      489       1094        514     37.8&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 8     241400   3.12       52  3104      687       1157        647     37.8&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 9     226700   2.08       42  2555      665       1206        595     37.8&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;10     261100   3.69       52  3549      707       1551        714     37.8&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# ℹ more rows&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# ℹ 1 more variable: longitude &amp;lt;dbl&amp;gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;ol start=&quot;5&quot;&gt;
+&lt;li&gt;Run some dplyr code on the table&lt;/li&gt;
+&lt;/ol&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;dplyr&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;avg_price_by_age&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span&gt; housing&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  group_by&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;houseAge&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; |&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  summarise&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;    avg_val&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; mean&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;houseValue&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  )&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;show_query&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;avg_price_by_age&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;&amp;lt;SQL&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;SELECT houseAge, AVG(houseValue) AS avg_val&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;FROM (FROM &amp;#39;/var/folders/wd/xq999jjj3bx2w8cpg7lkfxlm0000gn/T//RtmpUFMKNa/file10be81ebf71cd.csv&amp;#39;) q01&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;GROUP BY houseAge&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;ol start=&quot;6&quot;&gt;
+&lt;li&gt;Bring the results into memory&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Use &lt;code&gt;dplyr::collect()&lt;/code&gt; to bring the results into memory as an actual
+tibble!&lt;/p&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;avg_price_df&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; collect&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;avg_price_by_age&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;avg_price_df&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# A tibble: 52 × 2&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;   houseAge avg_val&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;      &amp;lt;dbl&amp;gt;   &amp;lt;dbl&amp;gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 1       17 190494.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 2       35 207299.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 3       37 207361.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 4       44 216233.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 5       30 200253.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 6       14 189597.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 7        5 208418.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 8        9 186673.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 9       49 220336.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;10        2 224476.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# ℹ 42 more rows&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;</content>
+        
+    </entry>
+</feed>

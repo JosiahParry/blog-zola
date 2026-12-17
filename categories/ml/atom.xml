@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Josiah Parry - ml</title>
+    <link rel="self" type="application/atom+xml" href="https://josiah.rs/categories/ml/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://josiah.rs"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2024-05-23T00:00:00+00:00</updated>
+    <id>https://josiah.rs/categories/ml/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Spatial ML: Predicting on out-of-sample data</title>
+        <published>2024-05-23T00:00:00+00:00</published>
+        <updated>2024-05-23T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://josiah.rs/posts/spatial-ml-prediction/"/>
+        <id>https://josiah.rs/posts/spatial-ml-prediction/</id>
+        
+        <content type="html" xml:base="https://josiah.rs/posts/spatial-ml-prediction/">&lt;p&gt;The incorporation of spatially dependent variables in a machine learning
+model can greatly improve the model’s performance. These features can
+include, but not limited to:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;the spatial lag (neighborhood average) of a variable&lt;/li&gt;
+&lt;li&gt;counts of neighboring features&lt;/li&gt;
+&lt;li&gt;most common category nearby&lt;/li&gt;
+&lt;li&gt;spatial embedding via principle coordinate analysis&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;deriving-spatial-features&quot;&gt;Deriving spatial features&lt;/h2&gt;
+&lt;p&gt;These kinds of spatial variables are dependent upon the features nearby
+them. To calculate these variable one needs to have a concept of a
+neighborhood.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;N.B. These neighborhoods are typically found using spatial indices
+such as R* trees for polygons and lines and KD-trees for point
+features. These spatial indices make it fast to look up nearby
+features.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;details class=&quot;code-fold&quot;&gt;
+&lt;summary&gt;Code&lt;/summary&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;sf&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;spdep&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;sfdep&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;spatialreg&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt;library&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;ggplot2&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; st_contiguity&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;guerry&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;geoms&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span&gt; guerry&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;geometry&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pnts&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; st_centroid&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;geoms&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;edges&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; st_as_edges&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;guerry&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;geometry&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; st_weights&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;plot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;geoms&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;c&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; nb&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt;1&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; main&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;A polygon&amp;#39;s neighborhood&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;plot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;edges&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;edges&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;from&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; ==&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;geometry&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; add&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; TRUE&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; col&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;blue&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/details&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/spatial-ml-prediction/2024-05-23-spatial-ml-prediction_files/figure-commonmark/unnamed-chunk-2-1.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;details class=&quot;code-fold&quot;&gt;
+&lt;summary&gt;Code&lt;/summary&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;r&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;wt&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; st_kernel_weights&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; pnts&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;gaussian&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;listw&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; nb2listw&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;nb&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; wt&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;B&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-8 z-l-i z-d-4 z-d-i&quot;&gt;# function to do PCOA&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pcoa&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; function&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;listw&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; n_comps&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  m&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; scale&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;as&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;listw&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;CsparseMatrix&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; TRUE&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; FALSE&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-13 z-d-15&quot;&gt;  irlba&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;::&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;prcomp_irlba&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;m&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; n_comps&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; center&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; TRUE&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; scale&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-10 z-d-12&quot;&gt; TRUE&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;plot_comp&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-9 z-d-9&quot;&gt; function&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;comp&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;  ggplot&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;    geom_sf&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;aes&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;fill&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span&gt; comp&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span&gt; geoms&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; color&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;black&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt; lwd&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 0.15&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;    theme_void&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;    scale_fill_viridis_c&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;option&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;B&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;    theme&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;legend.position&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;none&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;comps&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; &amp;lt;-&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; pcoa&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;listw&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 5&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt;plot_comp&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;comps&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;$&lt;/span&gt;&lt;span&gt;rotation&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt;,&lt;/span&gt;&lt;span class=&quot;z-l-16 z-d-16&quot;&gt; 1&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; +&lt;/span&gt;&lt;span class=&quot;z-l-3 z-l-i z-d-2 z-d-i&quot;&gt; labs&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span class=&quot;z-l-14 z-l-i z-d-10 z-d-i&quot;&gt;title&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-5&quot;&gt; =&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;A Spatial Component&lt;/span&gt;&lt;span class=&quot;z-l-5 z-d-7&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/details&gt;
+&lt;p&gt;&lt;img src=&quot;https://josiah.rs/posts/spatial-ml-prediction/2024-05-23-spatial-ml-prediction_files/figure-commonmark/unnamed-chunk-2-2.png&quot; alt=&quot;&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Given an arrangement of features we derive input features from them. For
+example we use the neighborhood based on contiguity to calculate spatial
+lags. Or, we use the neighborhoods to create a spatial weights matrix to
+use as input into a principle coordinate analysis (PCoA) to derive
+embeddings of spatial relationships.&lt;/p&gt;
+&lt;h2 id=&quot;the-problem&quot;&gt;The Problem&lt;/h2&gt;
+&lt;p&gt;An issue arises when we want to use these models outside of the data
+that we used to train the model.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;How do we incorporate space with out-of-sample data?&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;There are three approaches we can take, I believe.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Use the original spatial features to derive the spatial varaibles on
+the out of sample data.&lt;/li&gt;
+&lt;li&gt;Grow the spatial index trees&lt;/li&gt;
+&lt;li&gt;Calculate the spatial variables on the context of the new
+out-of-sample data.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;There are issues with each of these approaches.&lt;/p&gt;
+&lt;h2 id=&quot;using-original-spatial-features-for-test-samples&quot;&gt;Using Original Spatial Features for test samples&lt;/h2&gt;
+&lt;p&gt;Let us take the example of the spatial lag. To calculate the spatial lag
+of a feature outside of our sample, we would need to &lt;em&gt;retain the
+existing R* and KD trees&lt;/em&gt;. This could be memory intensive. The process
+would be somewhat like this:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Identify the neighborhood of the new feature&lt;/li&gt;
+&lt;li&gt;Calculate the spatial lag of the neighborhood in the context of the
+training dataset&lt;/li&gt;
+&lt;li&gt;Use those variables for prediction&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&quot;use-case&quot;&gt;Use case:&lt;/h3&gt;
+&lt;p&gt;One would use this approach when they believe that their training data
+has covered the complete spatial extent of what they intend to model.&lt;/p&gt;
+&lt;h3 id=&quot;cons&quot;&gt;Cons:&lt;/h3&gt;
+&lt;p&gt;This would require storing the spatial indices that were used to create
+the variables along with the variables that are used. In the case of
+PCoA, you would need to maintain the loadings so that incoming data can
+be projected onto it.&lt;/p&gt;
+&lt;h2 id=&quot;growing-the-spatial-feature-space&quot;&gt;Growing the Spatial Feature Space&lt;/h2&gt;
+&lt;p&gt;Another example would be that for the &lt;em&gt;entire out-of-sample dataset&lt;/em&gt; we
+insert it into our spatial index then calculate the neighborhood for
+each feature. This means that each out-of-sample location can have a
+neighborhood that consists of features in the &lt;em&gt;original training dataset
+or the test set&lt;/em&gt;.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Insert out-of-sample features into spatial index&lt;/li&gt;
+&lt;li&gt;Identify neighborhood of out-of-sample features&lt;/li&gt;
+&lt;li&gt;Calculate spatial lag in the context of both training and testing
+dataset&lt;/li&gt;
+&lt;li&gt;Use those newly calculated spatial variables in the prediction set.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;strong&gt;Important&lt;/strong&gt;:&lt;/p&gt;
+&lt;p&gt;From this, you can either, keep the newly inserted features in the
+spatial index so that they are available for later predictions or
+discard them after having identified your neigborhoods. If you choose
+the former, it makes the model mutable meaning that the spatial features
+generated from it would learn from each test set.&lt;/p&gt;
+&lt;h2 id=&quot;use-case-1&quot;&gt;Use case:&lt;/h2&gt;
+&lt;p&gt;You would use this approach when the original training data does not
+cover the complete spatial extent of what is intended to be modeled.&lt;/p&gt;
+&lt;h2 id=&quot;cons-1&quot;&gt;Cons&lt;/h2&gt;
+&lt;p&gt;This would require storing the original spatial indicies and variables
+that were used to create the spatial variables. Additionally, this would
+require a &lt;em&gt;mutable spatial index&lt;/em&gt;. In the case that the out-of-sample
+are not retained, the spatial index must be cloned which can be memory
+intensive depending on the size of it.&lt;/p&gt;
+&lt;h2 id=&quot;deriving-spatial-variables-from-the-test-set&quot;&gt;Deriving Spatial Variables from the test set&lt;/h2&gt;
+&lt;p&gt;This last approach is the most straight forward. If there are spatial
+features that are needed for prediction, you generate them entirely from
+the test dataset. In the case of the spatial lag you would:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Create a new spatial index for the test set&lt;/li&gt;
+&lt;li&gt;Identify the neighborhood of each test feature in the test-set&lt;/li&gt;
+&lt;li&gt;Calculate the spatial lag with these features&lt;/li&gt;
+&lt;li&gt;Use those newly calculated spatial variables in the prediction set.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;use-case-2&quot;&gt;Use case:&lt;/h2&gt;
+&lt;p&gt;You would use this approach when the model is intended to predict a
+specific phenomenon and is ambivalent to the spatial extent. The model
+is also intended to be predicted upon an entire target spatial extent.
+For example, the model is trained to detect housing prices in urban
+areas. The model might be trained on data in California but is intended
+to be used in urban areas in Ohio, Michigan, Massachusettes, etc.&lt;/p&gt;
+&lt;h2 id=&quot;cons-2&quot;&gt;Cons&lt;/h2&gt;
+&lt;p&gt;Calculating a spatial index can be time-consuming. It would require a
+test set that covers the entire spatial extent that is intended to be
+predicted upon. This would not be good for small batch or individual
+record prediction.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>
