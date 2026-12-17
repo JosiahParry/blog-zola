@@ -26,6 +26,20 @@ jobs:
       - name: Build Tailwind CSS
         run: npm run css:build
 
+      - name: Install Zola
+        uses: taiki-e/install-action@v2
+        with:
+          tool: zola@0.23.6
+
+      - name: Build site for link checking
+        run: zola build -o _linkcheck --base-url "file://$GITHUB_WORKSPACE/_linkcheck"
+
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress '_linkcheck/**/*.html'
+          fail: true
+
       - name: Build and deploy
         uses: shalzz/zola-deploy-action@v0.23.6
         env:
